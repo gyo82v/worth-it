@@ -100,29 +100,14 @@ const ratingAnswerSchema = z.union([
     );
 
 
-const requirementSchema = z.enum([
-    "yes",
-    "no",
-    "notApplicable",
-]);
-
-
 // ============================================
 // LEARNING VALIDATION
 // ============================================
 
 const learningSchema = z.object({
-
     skillDevelopment: ratingAnswerSchema,
-
     careerRelevance: ratingAnswerSchema,
-
     networking: ratingAnswerSchema,
-
-    requiredForCredits: requirementSchema,
-
-    requiredForCurriculum: requirementSchema,
-
 });
 
 
@@ -263,8 +248,6 @@ export default function QuickEvaluation() {
                     skillDevelopment: null,
                     careerRelevance: null,
                     networking: null,
-                    requiredForCredits: "notApplicable",
-                    requiredForCurriculum: "notApplicable",
                 }
                 : undefined,
 

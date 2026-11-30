@@ -22,11 +22,6 @@ export type Rating = 1 | 2 | 3 | 4 | 5;
 // Unanswered questions are not valid in a completed evaluation.
 export type RatingAnswer = Rating | "notApplicable";
 
-export type RequirementAnswer =
-    | "yes"
-    | "no"
-    | "notApplicable";
-
 export type AreaWeights = Record<EvaluationArea, number>;
 
 export type OptionalEvaluationArea = Exclude<
@@ -92,10 +87,6 @@ export type LearningInput = {
     skillDevelopment: RatingAnswer;
     careerRelevance: RatingAnswer;
     networking: RatingAnswer;
-
-    // Contextual indicators, not included in the average score.
-    requiredForCredits: RequirementAnswer;
-    requiredForCurriculum: RequirementAnswer;
 };
 
 
@@ -245,8 +236,6 @@ export type QuickEvaluationFormValues = {
         skillDevelopment: RatingAnswer | null;
         careerRelevance: RatingAnswer | null;
         networking: RatingAnswer | null;
-        requiredForCredits: RequirementAnswer;
-        requiredForCurriculum: RequirementAnswer;
     };
 
     satisfaction?: {
