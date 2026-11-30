@@ -26,6 +26,7 @@ import { useQuickEvaluationFlow } from "@/providers/QuickEvaluationFlowProvider"
 import type {
     RatingAreaResult,
 } from "@/types/quickEvaluation";
+import type { QuickEvaluationResult } from "@/types/quickEvaluation";
 
 
 // ============================================
@@ -153,11 +154,9 @@ export default function QuickEvaluationResults() {
     const [shareFeedback, setShareFeedback] =
         useState("");
 
+    if (!result) { return null;}
 
-    if (!result) {
-        return null;
-    }
-
+    const financialRequirementFailed = result.areaResults.financial.financialRequirementMet === false;
 
     // ========================================
     // FORMATTING
@@ -363,43 +362,36 @@ export default function QuickEvaluationResults() {
                         </AppText>
 
 
-                        {result.overallScore !== null ? (
-                            <>
-                                <AppText
-                                    variant="display"
-                                    color="primary"
-                                >
-                                    {Math.round(result.overallScore)}
-                                    <AppText
-                                        variant="title"
-                                        color="muted"
-                                    >
-                                        {" "}/ 100
-                                    </AppText>
-                                </AppText>
+                       {result.overallScore !== null && (
+    <AppText variant="display" color="primary">
+        {Math.round(result.overallScore)}
+        <AppText variant="title" color="muted">
+            {" "} / 100
+        </AppText>
+    </AppText>
+)}
 
-                                <AppText variant="h2">
-                                    {result.verdict
-                                        ? t(`quick.results.verdicts.${result.verdict}`)
-                                        : ""
-                                    }
-                                </AppText>
-                            </>
-                        ) : (
-                            <>
-                                <AppText variant="h2">
-                                    {t("quick.results.overall.unavailable")}
-                                </AppText>
+{result.verdict && (
+    <AppText variant="h2">
+        {t(`quick.results.verdicts.${result.verdict}`)}
+    </AppText>
+)}
 
-                                <AppText
-                                    variant="bodySmall"
-                                    color="muted"
-                                    align="center"
-                                >
-                                    {unavailableReason}
-                                </AppText>
-                            </>
-                        )}
+{financialRequirementFailed && (
+    <AppText
+        variant="bodySmall"
+        color="muted"
+        align="center"
+    >
+        {t("quick.results.overall.financialRequirementNotMet")}
+    </AppText>
+)}
+
+{result.overallScore === null && !financialRequirementFailed && (
+    <AppText variant="bodySmall" color="muted">
+        {unavailableReason}
+    </AppText>
+)}
 
                     </View>
 

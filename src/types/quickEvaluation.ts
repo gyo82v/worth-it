@@ -140,6 +140,8 @@ export type FinancialAreaResult = {
     // Score from 0 to 100.
     // Null when no minimum hourly target is available.
     financialScore: number | null;
+    // Null when no minimum hourly target was provided.
+    financialRequirementMet: boolean | null;
 };
 
 

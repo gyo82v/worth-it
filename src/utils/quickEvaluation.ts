@@ -145,6 +145,11 @@ export function calculateFinancialAreaResult(
     const effectiveHourlyEarnings =
         netEarningsAfterJobExpenses / totalHours;
 
+    const financialRequirementMet =
+        minimumHourlyEarnings === null
+            ? null
+            : effectiveHourlyEarnings >= minimumHourlyEarnings;
+
     const financialScore =
         minimumHourlyEarnings === null
             ? null
@@ -152,7 +157,7 @@ export function calculateFinancialAreaResult(
                   100,
                   Math.max(
                       0,
-                      (effectiveHourlyEarnings / minimumHourlyEarnings) * 100
+                      (effectiveHourlyEarnings / minimumHourlyEarnings) * 50
                   )
               );
 
@@ -161,6 +166,7 @@ export function calculateFinancialAreaResult(
         effectiveHourlyEarnings,
         totalHours,
         financialScore,
+        financialRequirementMet
     };
 }
 
@@ -263,6 +269,48 @@ export function calculateOverallScore(
 // VERDICT
 // ============================================
 
+export function calculateQuickEvaluationVerdict(
+    score: number | null,
+    financialRequirementMet: boolean | null
+): QuickEvaluationVerdict | null {
+
+    // A failed financial requirement always overrides the score.
+    if (financialRequirementMet === false) {
+        return "notWorthIt";
+    }
+
+    // Without a financial target or a complete overall score,
+    // we cannot determine the verdict.
+    if (
+        score === null ||
+        financialRequirementMet === null
+    ) {
+        return null;
+    }
+
+    const thresholds = QUICK_EVALUATION_VERDICT_THRESHOLDS;
+
+    if (score < thresholds.notWorthIt) {
+        return "notWorthIt";
+    }
+
+    if (score < thresholds.probablyNotWorthIt) {
+        return "probablyNotWorthIt";
+    }
+
+    if (score < thresholds.mixed) {
+        return "mixed";
+    }
+
+    if (score < thresholds.worthIt) {
+        return "worthIt";
+    }
+
+    return "definitelyWorthIt";
+}
+
+
+/*
 function calculateVerdict(
     score: number | null
 ): QuickEvaluationVerdict | null {
@@ -290,7 +338,7 @@ function calculateVerdict(
     }
 
     return "definitelyWorthIt";
-}
+}*/
 
 
 // ============================================
@@ -365,7 +413,7 @@ export function calculateQuickEvaluationResult(
 
     const overallScore = calculateOverallScore(weightedAreas);
 
-    const verdict = calculateVerdict(overallScore);
+    const verdict = calculateQuickEvaluationVerdict(overallScore, financial.financialRequirementMet);
 
     // Create snapshots to prevent later preference or input changes
     // from altering the completed evaluation.
