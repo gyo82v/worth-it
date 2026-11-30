@@ -172,12 +172,6 @@
           }
         }
       },
-      "academic": {
-        "title": "Academic requirements",
-        "description": "These answers provide additional context and don't affect your Learning score.",
-        "credits": "Does this job count towards required academic credits?",
-        "curriculum": "Do you need this job to fulfil a course or curriculum requirement?"
-      },
       "validation": {
         "required": "Please select a rating or Not applicable."
       }
@@ -351,6 +345,14 @@
   },
   "advanced": {
     "title": "Advanced Evaluation",
-    "description": "Get a more detailed picture of your work by considering income, expenses, working hours and additional factors."
+    "description": "Get a more detailed picture of your work by considering income, expenses, working hours and additional factors.",
+    "learning" : {
+      "academic": {
+        "title": "Academic requirements",
+        "description": "These answers provide additional context and don't affect your Learning score.",
+        "credits": "Does this job count towards required academic credits?",
+        "curriculum": "Do you need this job to fulfil a course or curriculum requirement?"
+      }
+    }
   }
 }
