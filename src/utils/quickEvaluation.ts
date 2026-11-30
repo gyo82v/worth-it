@@ -16,6 +16,7 @@ import type {
     QuickEvaluationAreaResults,
     QuickEvaluationResult,
     QuickEvaluationVerdict,
+    EvaluationGoal
 } from "@/types/quickEvaluation";
 
 
@@ -271,11 +272,12 @@ export function calculateOverallScore(
 
 export function calculateQuickEvaluationVerdict(
     score: number | null,
-    financialRequirementMet: boolean | null
+    financialRequirementMet: boolean | null,
+    mainGoal: EvaluationGoal
 ): QuickEvaluationVerdict | null {
 
     // A failed financial requirement always overrides the score.
-    if (financialRequirementMet === false) {
+    if (financialRequirementMet === false && mainGoal !== "careerGrowth") {
         return "notWorthIt";
     }
 
@@ -308,37 +310,6 @@ export function calculateQuickEvaluationVerdict(
 
     return "definitelyWorthIt";
 }
-
-
-/*
-function calculateVerdict(
-    score: number | null
-): QuickEvaluationVerdict | null {
-
-    if (score === null) {
-        return null;
-    }
-
-    const thresholds = QUICK_EVALUATION_VERDICT_THRESHOLDS;
-
-    if (score < thresholds.notWorthIt) {
-        return "notWorthIt";
-    }
-
-    if (score < thresholds.probablyNotWorthIt) {
-        return "probablyNotWorthIt";
-    }
-
-    if (score < thresholds.mixed) {
-        return "mixed";
-    }
-
-    if (score < thresholds.worthIt) {
-        return "worthIt";
-    }
-
-    return "definitelyWorthIt";
-}*/
 
 
 // ============================================
@@ -413,7 +384,7 @@ export function calculateQuickEvaluationResult(
 
     const overallScore = calculateOverallScore(weightedAreas);
 
-    const verdict = calculateQuickEvaluationVerdict(overallScore, financial.financialRequirementMet);
+    const verdict = calculateQuickEvaluationVerdict(overallScore, financial.financialRequirementMet, preferences.mainGoal);
 
     // Create snapshots to prevent later preference or input changes
     // from altering the completed evaluation.
