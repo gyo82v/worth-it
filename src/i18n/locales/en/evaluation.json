@@ -305,7 +305,8 @@
     "unavailable": "Overall score unavailable",
     "targetMissing": "Set a minimum hourly earnings target in your preferences to calculate your overall score.",
     "areaUnavailable": "An included area has no applicable ratings. Exclude that area or provide an applicable rating.",
-    "basedOn": "Based on your personal priorities"
+    "basedOn": "Based on your personal priorities",
+    "financialRequirementNotMet": "Your effective hourly earnings are below your minimum target. Based on your stated requirement, this job cannot be considered worth it."
   },
   "verdicts": {
     "notWorthIt": "Not worth it!",
