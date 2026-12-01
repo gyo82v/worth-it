@@ -271,6 +271,20 @@ export function calculateOverallScore(
 // ============================================
 
 export function calculateQuickEvaluationVerdict(
+  score: number | null
+): QuickEvaluationVerdict | null {
+  if (score === null) return null;
+
+  if (score < 20) return "notWorthIt";
+  if (score < 40) return "probablyNotWorthIt";
+  if (score < 60) return "mixed";
+  if (score < 80) return "worthIt";
+
+  return "definitelyWorthIt";
+}
+
+/*
+export function calculateQuickEvaluationVerdict(
     score: number | null,
     financialRequirementMet: boolean | null,
     mainGoal: EvaluationGoal
@@ -309,7 +323,7 @@ export function calculateQuickEvaluationVerdict(
     }
 
     return "definitelyWorthIt";
-}
+}*/
 
 
 // ============================================
@@ -384,7 +398,7 @@ export function calculateQuickEvaluationResult(
 
     const overallScore = calculateOverallScore(weightedAreas);
 
-    const verdict = calculateQuickEvaluationVerdict(overallScore, financial.financialRequirementMet, preferences.mainGoal);
+    const verdict = calculateQuickEvaluationVerdict(overallScore);
 
     // Create snapshots to prevent later preference or input changes
     // from altering the completed evaluation.
