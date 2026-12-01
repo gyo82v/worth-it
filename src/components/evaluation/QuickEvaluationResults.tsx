@@ -6,7 +6,6 @@ import {
     Share,
     Switch,
     View,
-    Pressable,
 } from "react-native";
 
 import { useRouter } from "expo-router";
@@ -22,116 +21,10 @@ import {
 import { useTheme } from "@/theme";
 
 import { useQuickEvaluationFlow } from "@/providers/QuickEvaluationFlowProvider";
+import { ScoreBar } from "@/components/evaluation/results/ScoreBar";
+import { RatingResultCard } from "@/components/evaluation/results/RatingResultCard";
 
-import type {
-    RatingAreaResult,
-} from "@/types/quickEvaluation";
 import type { QuickEvaluationResult } from "@/types/quickEvaluation";
-
-
-// ============================================
-// SCORE BAR
-// ============================================
-
-function ScoreBar({ score }: { score: number | null }) {
-
-    const { theme } = useTheme();
-
-    return (
-        <View
-            className="h-2 w-full overflow-hidden rounded-full"
-            style={{
-                backgroundColor: theme.surfaceSecondary,
-            }}
-        >
-            <View
-                className="h-full rounded-full"
-                style={{
-                    width: `${score === null ? 0 : Math.min(100, Math.max(0, score))}%`,
-                    backgroundColor: theme.primary,
-                }}
-            />
-        </View>
-    );
-}
-
-
-// ============================================
-// RATING AREA RESULT
-// ============================================
-
-interface RatingResultCardProps {
-    title: string;
-    result: RatingAreaResult;
-    weight: number;
-    averageLabel: string;
-    noRatingsLabel: string;
-}
-
-function RatingResultCard({
-    title,
-    result,
-    weight,
-    averageLabel,
-    noRatingsLabel,
-}: RatingResultCardProps) {
-
-    return (
-        <Card variant="outlined">
-
-            <View className="gap-3">
-
-                <View className="flex-row items-center justify-between">
-
-                    <AppText variant="title">
-                        {title}
-                    </AppText>
-
-                    <AppText
-                        variant="caption"
-                        color="muted"
-                    >
-                        Weight: {weight}%
-                    </AppText>
-
-                </View>
-
-                {result.averageRating !== null ? (
-                    <>
-                        <View className="flex-row items-end justify-between">
-
-                            <View className="flex-row items-baseline gap-1">
-                                <AppText variant="display">
-                                    {result.averageRating.toFixed(1)}
-                                </AppText>
-
-                                <AppText color="muted">
-                                    / 5
-                                </AppText>
-                            </View>
-
-                            <AppText
-                                variant="caption"
-                                color="muted"
-                            >
-                                {averageLabel}
-                            </AppText>
-
-                        </View>
-
-                        <ScoreBar score={result.score} />
-                    </>
-                ) : (
-                    <AppText color="muted">
-                        {noRatingsLabel}
-                    </AppText>
-                )}
-
-            </View>
-
-        </Card>
-    );
-}
 
 
 // ============================================
