@@ -1,28 +1,17 @@
-
 import { useState } from "react";
-
-import {
-    Platform,
-    Share,
-    Switch,
-    View,
-} from "react-native";
-
+import {Platform, Share, View} from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-
-import {
-    AppScreen,
-    AppText,
-    Button,
-    Card,
-} from "@/components/ui";
+import {AppScreen, AppText, Button} from "@/components/ui";
 
 import { useTheme } from "@/theme";
 
 import { useQuickEvaluationFlow } from "@/providers/QuickEvaluationFlowProvider";
-import { ScoreBar } from "@/components/evaluation/results/ScoreBar";
 import { RatingResultCard } from "@/components/evaluation/results/RatingResultCard";
+import { FinancialResultCard } from "@/components/evaluation/results/FinancialResultCard";
+import { OverallResultCard } from "@/components/evaluation/results/OverallResultCard";
+import { ShareEvaluationCard } from "@/components/evaluation/results/ShareEvaluationCard";
+import {AreaStatusList, type AreaStatusItem, type AreaStatusTone} from "@/components/evaluation/results/AreaStatusList";
 
 import type { QuickEvaluationResult } from "@/types/quickEvaluation";
 
@@ -49,7 +38,9 @@ export default function QuickEvaluationResults() {
 
     if (!result) { return null;}
 
-    const financialRequirementFailed = result.areaResults.financial.financialRequirementMet === false;
+    const financialRequirementIsBlocking =
+    result.areaResults.financial.financialRequirementMet === false &&
+    result.preferences.mainGoal !== "careerGrowth";
 
     // ========================================
     // FORMATTING
@@ -78,6 +69,100 @@ export default function QuickEvaluationResults() {
             ? t("quick.results.overall.targetMissing")
             : t("quick.results.overall.areaUnavailable");
 
+    const verdictLabel = financialRequirementIsBlocking
+    ? t("quick.results.overall.requirementsNotMet")
+    : result.verdict
+        ? t(`quick.results.verdicts.${result.verdict}`)
+        : null;
+
+    const displayedUnavailableReason =
+    result.overallScore === null && !financialRequirementIsBlocking
+        ? unavailableReason
+        : null;
+
+    // ========================================
+// AREA STATUSES
+// ========================================
+
+function getRatingStatus(
+    score: number | null | undefined
+): { tone: AreaStatusTone; label: string } {
+
+    if (score === undefined) {
+        return {
+            tone: "neutral",
+            label: t("quick.results.areaStatus.notEvaluated"),
+        };
+    }
+
+    if (score === null) {
+        return {
+            tone: "neutral",
+            label: t("quick.results.areaStatus.notRated"),
+        };
+    }
+
+    if (score >= 75) {
+        return {
+            tone: "positive",
+            label: t("quick.results.areaStatus.good"),
+        };
+    }
+
+    if (score >= 50) {
+        return {
+            tone: "warning",
+            label: t("quick.results.areaStatus.fair"),
+        };
+    }
+
+    return {
+        tone: "negative",
+        label: t("quick.results.areaStatus.needsAttention"),
+    };
+}
+
+const financialStatus: AreaStatusItem = {
+    area: "financial",
+    title: t("quick.results.financial.title"),
+    tone:
+        financialResult.financialRequirementMet === null
+            ? "neutral"
+            : financialResult.financialRequirementMet
+                ? "positive"
+                : financialRequirementIsBlocking
+                    ? "negative"
+                    : "warning",
+    label:
+        financialResult.financialRequirementMet === null
+            ? t("quick.results.areaStatus.targetNotSet")
+            : financialResult.financialRequirementMet
+                ? t("quick.results.areaStatus.targetMet")
+                : t("quick.results.areaStatus.belowTarget"),
+};
+
+const learningRating = getRatingStatus(
+    result.areaResults.learning?.score
+);
+
+const satisfactionRating = getRatingStatus(
+    result.areaResults.satisfaction?.score
+);
+
+const areaStatuses: AreaStatusItem[] = [
+    financialStatus,
+    {
+        area: "learning",
+        title: t("quick.results.learning.title"),
+        ...learningRating,
+    },
+    {
+        area: "satisfaction",
+        title: t("quick.results.satisfaction.title"),
+        ...satisfactionRating,
+    },
+];
+
 
     // ========================================
     // SHARE SUMMARY
@@ -92,20 +177,16 @@ export default function QuickEvaluationResults() {
         ];
 
         if (result.overallScore !== null) {
-            lines.push(
-                `${t("quick.results.overall.score")}: ${Math.round(result.overallScore)} / 100`
-            );
+    lines.push(
+        `${t("quick.results.overall.score")}: ${Math.round(result.overallScore)} / 100`
+    );
+}
 
-            if (result.verdict) {
-                lines.push(
-                    t(`quick.results.verdicts.${result.verdict}`)
-                );
-            }
-        } else {
-            lines.push(
-                t("quick.results.overall.unavailable")
-            );
-        }
+if (verdictLabel) {
+    lines.push(verdictLabel);
+} else if (result.overallScore === null) {
+    lines.push(t("quick.results.overall.unavailable"));
+}
 
         lines.push("");
 
@@ -246,179 +327,25 @@ export default function QuickEvaluationResults() {
                 {/* OVERALL RESULT */}
                 {/* ================================= */}
 
-                <Card variant="outlined">
+                <OverallResultCard
+                  score={result.overallScore}
+                  verdictLabel={verdictLabel}
+                  unavailableReason={displayedUnavailableReason}
+                />
 
-                    <View className="items-center gap-2 py-2">
-
-                        <AppText color="muted">
-                            {t("quick.results.overall.title")}
-                        </AppText>
-
-
-                       {result.overallScore !== null && (
-    <AppText variant="display" color="primary">
-        {Math.round(result.overallScore)}
-        <AppText variant="title" color="muted">
-            {" "} / 100
-        </AppText>
-    </AppText>
-)}
-
-{result.verdict && (
-    <AppText variant="h2">
-        {t(`quick.results.verdicts.${result.verdict}`)}
-    </AppText>
-)}
-
-{financialRequirementFailed && (
-    <AppText
-        variant="bodySmall"
-        color="muted"
-        align="center"
-    >
-        {t("quick.results.overall.financialRequirementNotMet")}
-    </AppText>
-)}
-
-{result.overallScore === null && !financialRequirementFailed && (
-    <AppText variant="bodySmall" color="muted">
-        {unavailableReason}
-    </AppText>
-)}
-
-                    </View>
-
-                </Card>
-
+                <AreaStatusList areas={areaStatuses} />
 
                 {/* ================================= */}
                 {/* FINANCIAL */}
                 {/* ================================= */}
 
-                <Card variant="outlined">
-
-                    <View className="gap-3">
-
-                        <View className="flex-row justify-between items-center">
-
-                            <AppText variant="title">
-                                {t("quick.results.financial.title")}
-                            </AppText>
-
-                            <AppText
-                                variant="caption"
-                                color="muted"
-                            >
-                                {t("quick.results.weight", {
-                                    value: result.preferences.weights.financial,
-                                })}
-                            </AppText>
-
-                        </View>
-
-
-                        <View className="gap-1">
-
-                            <AppText
-                                variant="caption"
-                                color="muted"
-                            >
-                                {t("quick.results.financial.hourlyEarnings")}
-                            </AppText>
-
-                            <View className="flex-row items-baseline gap-1">
-
-                                <AppText variant="display">
-                                    {formattedHourlyEarnings}
-                                </AppText>
-
-                                <AppText color="muted">
-                                    / hour
-                                </AppText>
-
-                            </View>
-
-                        </View>
-
-
-                        {financialResult.financialScore !== null ? (
-                            <View className="gap-2">
-
-                                <View className="flex-row justify-between">
-
-                                    <AppText
-                                        variant="caption"
-                                        color="muted"
-                                    >
-                                        {t("quick.results.financial.score")}
-                                    </AppText>
-
-                                    <AppText variant="caption">
-                                        {Math.round(financialResult.financialScore)} / 100
-                                    </AppText>
-
-                                </View>
-
-                                <ScoreBar
-                                    score={financialResult.financialScore}
-                                />
-
-                            </View>
-                        ) : (
-                            <AppText
-                                variant="caption"
-                                color="muted"
-                            >
-                                {t("quick.results.financial.targetMissing")}
-                            </AppText>
-                        )}
-
-
-                        <View
-                            className="gap-1 pt-2"
-                            style={{
-                                borderTopWidth: 1,
-                                borderTopColor: theme.border,
-                            }}
-                        >
-
-                            <View className="flex-row justify-between">
-
-                                <AppText
-                                    variant="caption"
-                                    color="muted"
-                                >
-                                    {t("quick.results.financial.netEarnings")}
-                                </AppText>
-
-                                <AppText variant="caption">
-                                    {currencyFormat.format(
-                                        financialResult.netEarningsAfterJobExpenses
-                                    )}
-                                </AppText>
-
-                            </View>
-
-                            <View className="flex-row justify-between">
-
-                                <AppText
-                                    variant="caption"
-                                    color="muted"
-                                >
-                                    {t("quick.results.financial.totalHours")}
-                                </AppText>
-
-                                <AppText variant="caption">
-                                    {financialResult.totalHours} / {result.input.financial.period}
-                                </AppText>
-
-                            </View>
-
-                        </View>
-
-                    </View>
-
-                </Card>
+                <FinancialResultCard
+                   result={financialResult}
+                   weight={result.preferences.weights.financial}
+                   formattedHourlyEarnings={formattedHourlyEarnings}
+                   currencyFormat={currencyFormat}
+                   period={result.input.financial.period}
+                />
 
 
                 {/* ================================= */}
@@ -455,78 +382,12 @@ export default function QuickEvaluationResults() {
                 {/* SHARE */}
                 {/* ================================= */}
 
-                <Card variant="outlined">
-
-                    <View className="gap-3">
-
-                        <View className="gap-1">
-
-                            <AppText variant="title">
-                                {t("quick.results.share.title")}
-                            </AppText>
-
-                            <AppText
-                                variant="bodySmall"
-                                color="muted"
-                            >
-                                {t("quick.results.share.description")}
-                            </AppText>
-
-                        </View>
-
-
-                        <View className="flex-row items-center gap-3">
-
-                            <View className="flex-1 gap-1">
-
-                                <AppText variant="label">
-                                    {t("quick.results.share.includeHourlyEarnings")}
-                                </AppText>
-
-                                <AppText
-                                    variant="caption"
-                                    color="muted"
-                                >
-                                    {t("quick.results.share.privacyNote")}
-                                </AppText>
-
-                            </View>
-
-                            <Switch
-                                value={includeHourlyEarnings}
-                                onValueChange={setIncludeHourlyEarnings}
-                                trackColor={{
-                                    false: theme.border,
-                                    true: theme.primary,
-                                }}
-                                thumbColor={theme.surface}
-                            />
-
-                        </View>
-
-
-                        <Button
-                            fullWidth
-                            onPress={handleShare}
-                        >
-                            {t("quick.results.share.button")}
-                        </Button>
-
-
-                        {shareFeedback !== "" && (
-                            <AppText
-                                variant="caption"
-                                color="muted"
-                                align="center"
-                            >
-                                {shareFeedback}
-                            </AppText>
-                        )}
-
-                    </View>
-
-                </Card>
-
+               <ShareEvaluationCard
+                  includeHourlyEarnings={includeHourlyEarnings}
+                  onIncludeHourlyEarningsChange={setIncludeHourlyEarnings}
+                  onShare={handleShare}
+                  shareFeedback={shareFeedback}
+                />
 
                 {/* ================================= */}
                 {/* NEW EVALUATION */}
