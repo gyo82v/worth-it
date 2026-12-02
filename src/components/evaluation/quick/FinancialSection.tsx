@@ -1,7 +1,7 @@
-
 import { Controller, useFormContext } from "react-hook-form";
 import { Pressable, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import FormSectionHeading from "./FormSectionHeading";
 
 import {
     AppText,
@@ -15,18 +15,15 @@ import type {
     QuickEvaluationFormValues,
 } from "@/types/quickEvaluation";
 
-
 const PERIODS: EvaluationPeriod[] = [
     "week",
     "month",
     "year",
 ];
 
-
 interface FinancialSectionProps {
     currency: string;
 }
-
 
 export default function FinancialSection({
     currency,
@@ -38,41 +35,20 @@ export default function FinancialSection({
     const { t } = useTranslation("evaluation");
     const { theme } = useTheme();
 
-
     return (
         <View className="gap-4">
 
-            {/* SECTION INTRODUCTION */}
+            {/* SECTION TITLE */}
 
-            <View className="gap-1">
-
-                <View className="flex-row items-center justify-between">
-
-                    <AppText variant="h2">
-                        {t("quick.financial.title")}
-                    </AppText>
-
-                    <AppText
-                        variant="caption"
-                        color="primary"
-                    >
-                        {currency}
-                    </AppText>
-
-                </View>
-
-                <AppText color="muted">
-                    {t("quick.financial.description")}
+            <FormSectionHeading
+              title={t("quick.financial.title")}
+              icon="wallet-outline"
+              rightContent={
+                <AppText variant="caption" color="primary">
+                  {currency}
                 </AppText>
-
-                <AppText
-                    variant="caption"
-                    color="muted"
-                >
-                    {t("quick.financial.amountsNote", { currency })}
-                </AppText>
-
-            </View>
+              }
+            />
 
 
             {/* EVALUATION PERIOD */}
@@ -117,6 +93,7 @@ export default function FinancialSection({
                                         >
                                             {t(`quick.financial.period.${period}`)}
                                         </AppText>
+
                                     </Pressable>
                                 );
                             })}
@@ -133,9 +110,7 @@ export default function FinancialSection({
             </View>
 
 
-            {/* ================================= */}
-            {/* TAKE-HOME INCOME */}
-            {/* ================================= */}
+            {/* TAKE-HOME PAY */}
 
             <Controller
                 control={control}
@@ -154,16 +129,13 @@ export default function FinancialSection({
                                 ? t("quick.financial.validation.invalidAmount")
                                 : undefined
                         }
-                        helperText={t("quick.financial.income.helper")}
                     />
 
                 )}
             />
 
 
-            {/* ================================= */}
-            {/* ADDITIONAL BENEFITS */}
-            {/* ================================= */}
+            {/* EXTRA BENEFITS */}
 
             <Controller
                 control={control}
@@ -177,21 +149,19 @@ export default function FinancialSection({
                         onBlur={onBlur}
                         placeholder={t("quick.financial.benefits.placeholder")}
                         keyboardType="decimal-pad"
+                        helperText={t("quick.financial.benefits.helper")}
                         error={
                             errors.financial?.benefitsValue
                                 ? t("quick.financial.validation.invalidAmount")
                                 : undefined
                         }
-                        helperText={t("quick.financial.benefits.helper")}
                     />
 
                 )}
             />
 
 
-            {/* ================================= */}
-            {/* JOB-RELATED EXPENSES */}
-            {/* ================================= */}
+            {/* WORK EXPENSES */}
 
             <Controller
                 control={control}
@@ -205,21 +175,19 @@ export default function FinancialSection({
                         onBlur={onBlur}
                         placeholder={t("quick.financial.expenses.placeholder")}
                         keyboardType="decimal-pad"
+                        helperText={t("quick.financial.expenses.helper")}
                         error={
                             errors.financial?.jobExpenses
                                 ? t("quick.financial.validation.invalidAmount")
                                 : undefined
                         }
-                        helperText={t("quick.financial.expenses.helper")}
                     />
 
                 )}
             />
 
 
-            {/* ================================= */}
-            {/* TOTAL COMMITTED HOURS */}
-            {/* ================================= */}
+            {/* TOTAL HOURS */}
 
             <Controller
                 control={control}
@@ -233,12 +201,12 @@ export default function FinancialSection({
                         onBlur={onBlur}
                         placeholder={t("quick.financial.hours.placeholder")}
                         keyboardType="decimal-pad"
+                        helperText={t("quick.financial.hours.helper")}
                         error={
                             errors.financial?.totalCommittedHours
                                 ? t("quick.financial.validation.invalidHours")
                                 : undefined
                         }
-                        helperText={t("quick.financial.hours.helper")}
                     />
 
                 )}

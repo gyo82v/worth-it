@@ -1,22 +1,17 @@
-
 import { Controller, useFormContext } from "react-hook-form";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
+import FormDivider from "./FormDivider";
+import FormSectionHeading from "./FormSectionHeading";
 
 import { AppText } from "@/components/ui";
 
-import RatingQuestion from "../RatingQuestion";
+import QuickRatingQuestion from "./QuickRatingQuestion";
 
-import type { RatingScale } from "../RatingQuestion";
 import type {
     Rating,
     QuickEvaluationFormValues,
 } from "@/types/quickEvaluation";
-
-
-// ============================================
-// QUESTION TYPES
-// ============================================
 
 type SatisfactionQuestion =
     | "colleagues"
@@ -24,196 +19,115 @@ type SatisfactionQuestion =
     | "workLifeBalance"
     | "stressManageability";
 
-
-// ============================================
-// SATISFACTION SECTION
-// ============================================
-
 export default function SatisfactionSection() {
 
-    const { control } =
-        useFormContext<QuickEvaluationFormValues>();
+    const { control } = useFormContext<QuickEvaluationFormValues>();
 
     const { t } = useTranslation("evaluation");
 
-
-    // ========================================
-    // RATING SCALES
-    // ========================================
-
-    function createScale(
-        question: SatisfactionQuestion
-    ): RatingScale {
+    function createLabels(question: SatisfactionQuestion): Record<Rating, string> {
 
         const base = `quick.satisfaction.questions.${question}.scale`;
 
-        const createOption = (rating: Rating) => ({
-            label: t(`${base}.${rating}.label`),
-            description: t(`${base}.${rating}.description`),
-        });
-
         return {
-            1: createOption(1),
-            2: createOption(2),
-            3: createOption(3),
-            4: createOption(4),
-            5: createOption(5),
+            1: t(`${base}.1.label`),
+            2: t(`${base}.2.label`),
+            3: t(`${base}.3.label`),
+            4: t(`${base}.4.label`),
+            5: t(`${base}.5.label`),
         };
     }
 
-    const colleaguesScale = createScale("colleagues");
-    const managementScale = createScale("management");
-    const workLifeBalanceScale = createScale("workLifeBalance");
-    const stressManageabilityScale = createScale("stressManageability");
-
-
-    // ========================================
-    // RENDER
-    // ========================================
-
     return (
-        <View className="gap-5">
+    <View className="gap-4">
 
-            {/* ================================= */}
-            {/* SECTION INTRODUCTION */}
-            {/* ================================= */}
+        <FormSectionHeading
+           title={t("quick.satisfaction.title")}
+           icon="heart-outline"
+        />
 
-            <View className="gap-1">
+        <Controller
+            control={control}
+            name="satisfaction.colleagues"
+            render={({ field: { value, onChange }, fieldState }) => (
+                <QuickRatingQuestion
+                    question={t("quick.satisfaction.questions.colleagues.title")}
+                    value={value ?? null}
+                    onChange={onChange}
+                    labels={createLabels("colleagues")}
+                    allowNotApplicable
+                    notApplicableLabel={t("common.notApplicable")}
+                    error={
+                        fieldState.error
+                            ? t("quick.satisfaction.validation.required")
+                            : undefined
+                    }
+                />
+            )}
+        />
 
-                <AppText variant="h2">
-                    {t("quick.satisfaction.title")}
-                </AppText>
+        <FormDivider />
 
-                <AppText color="muted">
-                    {t("quick.satisfaction.description")}
-                </AppText>
+        <Controller
+            control={control}
+            name="satisfaction.management"
+            render={({ field: { value, onChange }, fieldState }) => (
+                <QuickRatingQuestion
+                    question={t("quick.satisfaction.questions.management.title")}
+                    value={value ?? null}
+                    onChange={onChange}
+                    labels={createLabels("management")}
+                    allowNotApplicable
+                    notApplicableLabel={t("common.notApplicable")}
+                    error={
+                        fieldState.error
+                            ? t("quick.satisfaction.validation.required")
+                            : undefined
+                    }
+                />
+            )}
+        />
 
-            </View>
+        <FormDivider />
 
+        <Controller
+            control={control}
+            name="satisfaction.workLifeBalance"
+            render={({ field: { value, onChange }, fieldState }) => (
+                <QuickRatingQuestion
+                    question={t("quick.satisfaction.questions.workLifeBalance.title")}
+                    value={value ?? null}
+                    onChange={onChange}
+                    labels={createLabels("workLifeBalance")}
+                    error={
+                        fieldState.error
+                            ? t("quick.satisfaction.validation.required")
+                            : undefined
+                    }
+                />
+            )}
+        />
 
-            {/* ================================= */}
-            {/* COLLEAGUES */}
-            {/* ================================= */}
+        <FormDivider />
 
-            <Controller
-                control={control}
-                name="satisfaction.colleagues"
-                render={({ field: { value, onChange }, fieldState }) => (
+        <Controller
+            control={control}
+            name="satisfaction.stressManageability"
+            render={({ field: { value, onChange }, fieldState }) => (
+                <QuickRatingQuestion
+                    question={t("quick.satisfaction.questions.stressManageability.title")}
+                    value={value ?? null}
+                    onChange={onChange}
+                    labels={createLabels("stressManageability")}
+                    error={
+                        fieldState.error
+                            ? t("quick.satisfaction.validation.required")
+                            : undefined
+                    }
+                />
+            )}
+        />
 
-                    <RatingQuestion
-                        question={t(
-                            "quick.satisfaction.questions.colleagues.title"
-                        )}
-                        helperText={t(
-                            "quick.satisfaction.questions.colleagues.helper"
-                        )}
-                        value={value ?? null}
-                        onChange={onChange}
-                        scale={colleaguesScale}
-                        notApplicableLabel={t("common.notApplicable")}
-                        error={
-                            fieldState.error
-                                ? t("quick.satisfaction.validation.required")
-                                : undefined
-                        }
-                    />
-
-                )}
-            />
-
-
-            {/* ================================= */}
-            {/* MANAGEMENT */}
-            {/* ================================= */}
-
-            <Controller
-                control={control}
-                name="satisfaction.management"
-                render={({ field: { value, onChange }, fieldState }) => (
-
-                    <RatingQuestion
-                        question={t(
-                            "quick.satisfaction.questions.management.title"
-                        )}
-                        helperText={t(
-                            "quick.satisfaction.questions.management.helper"
-                        )}
-                        value={value ?? null}
-                        onChange={onChange}
-                        scale={managementScale}
-                        notApplicableLabel={t("common.notApplicable")}
-                        error={
-                            fieldState.error
-                                ? t("quick.satisfaction.validation.required")
-                                : undefined
-                        }
-                    />
-
-                )}
-            />
-
-
-            {/* ================================= */}
-            {/* WORK-LIFE BALANCE */}
-            {/* ================================= */}
-
-            <Controller
-                control={control}
-                name="satisfaction.workLifeBalance"
-                render={({ field: { value, onChange }, fieldState }) => (
-
-                    <RatingQuestion
-                        question={t(
-                            "quick.satisfaction.questions.workLifeBalance.title"
-                        )}
-                        helperText={t(
-                            "quick.satisfaction.questions.workLifeBalance.helper"
-                        )}
-                        value={value ?? null}
-                        onChange={onChange}
-                        scale={workLifeBalanceScale}
-                        notApplicableLabel={t("common.notApplicable")}
-                        error={
-                            fieldState.error
-                                ? t("quick.satisfaction.validation.required")
-                                : undefined
-                        }
-                    />
-
-                )}
-            />
-
-
-            {/* ================================= */}
-            {/* STRESS MANAGEABILITY */}
-            {/* ================================= */}
-
-            <Controller
-                control={control}
-                name="satisfaction.stressManageability"
-                render={({ field: { value, onChange }, fieldState }) => (
-
-                    <RatingQuestion
-                        question={t(
-                            "quick.satisfaction.questions.stressManageability.title"
-                        )}
-                        helperText={t(
-                            "quick.satisfaction.questions.stressManageability.helper"
-                        )}
-                        value={value ?? null}
-                        onChange={onChange}
-                        scale={stressManageabilityScale}
-                        notApplicableLabel={t("common.notApplicable")}
-                        error={
-                            fieldState.error
-                                ? t("quick.satisfaction.validation.required")
-                                : undefined
-                        }
-                    />
-
-                )}
-            />
-
-        </View>
-    );
+    </View>
+);
 }

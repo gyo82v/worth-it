@@ -83,21 +83,21 @@ export type FinancialInput = {
 
 // LEARNING
 
-export type LearningInput = {
-    skillDevelopment: RatingAnswer;
-    careerRelevance: RatingAnswer;
-    networking: RatingAnswer;
-};
+export interface LearningInput {
+    skillDevelopment: Rating;
+    careerRelevance: Rating;
+    networking: Rating;
+}
 
 
 // SATISFACTION
 
-export type SatisfactionInput = {
+export interface SatisfactionInput {
     colleagues: RatingAnswer;
     management: RatingAnswer;
-    workLifeBalance: RatingAnswer;
-    stressManageability: RatingAnswer;
-};
+    workLifeBalance: Rating;
+    stressManageability: Rating;
+}
 
 
 // COMPLETE EVALUATION INPUT
@@ -223,7 +223,7 @@ export type QuickEvaluationShareOptions = {
 // Form values remain strings while the user is typing.
 // They are validated before being converted to numbers.
 
-export type QuickEvaluationFormValues = {
+export interface QuickEvaluationFormValues {
     financial: {
         period: EvaluationPeriod;
         incomeAfterTax: string;
@@ -233,18 +233,17 @@ export type QuickEvaluationFormValues = {
     };
 
     learning?: {
-        skillDevelopment: RatingAnswer | null;
-        careerRelevance: RatingAnswer | null;
-        networking: RatingAnswer | null;
+        skillDevelopment: Rating | null;
+        careerRelevance: Rating | null;
+        networking: Rating | null;
     };
 
     satisfaction?: {
         colleagues: RatingAnswer | null;
         management: RatingAnswer | null;
-        workLifeBalance: RatingAnswer | null;
-        stressManageability: RatingAnswer | null;
+        workLifeBalance: Rating | null;
+        stressManageability: Rating | null;
     };
-};
-
+}
 
 

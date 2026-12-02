@@ -1,5 +1,7 @@
 
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
+import FormDivider from "./quick/FormDivider";
+
 
 import {
     FormProvider,
@@ -7,7 +9,10 @@ import {
 } from "react-hook-form";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import {
+    createQuickEvaluationSchema,
+    type QuickEvaluationFormOutput,
+} from "./quick/quickEvaluationSchema";
 
 import { View } from "react-native";
 import { useRouter } from "expo-router";
@@ -29,133 +34,9 @@ import { calculateQuickEvaluationResult } from "@/utils/quickEvaluation";
 
 import type {
     QuickEvaluationFormValues,
-    QuickEvaluationInput,
-    RatingAnswer,
+    QuickEvaluationInput
 } from "@/types/quickEvaluation";
 
-
-// ============================================
-// FINANCIAL VALIDATION
-// ============================================
-
-const decimalPattern = /^\d+(?:[.,]\d{1,2})?$/;
-
-
-const requiredAmountSchema = z.string()
-    .trim()
-    .refine(
-        (value) => decimalPattern.test(value),
-        { message: "invalidAmount" }
-    )
-    .transform(
-        (value) => Number(value.replace(",", "."))
-    );
-
-
-const optionalAmountSchema = z.string()
-    .trim()
-    .refine(
-        (value) => value === "" || decimalPattern.test(value),
-        { message: "invalidAmount" }
-    )
-    .transform(
-        (value) => value === ""
-            ? 0
-            : Number(value.replace(",", "."))
-    );
-
-
-const hoursSchema = z.string()
-    .trim()
-    .refine(
-        (value) =>
-            decimalPattern.test(value) &&
-            Number(value.replace(",", ".")) > 0,
-        { message: "invalidHours" }
-    )
-    .transform(
-        (value) => Number(value.replace(",", "."))
-    );
-
-
-// ============================================
-// RATING VALIDATION
-// ============================================
-
-const ratingAnswerSchema = z.union([
-    z.literal(1),
-    z.literal(2),
-    z.literal(3),
-    z.literal(4),
-    z.literal(5),
-    z.literal("notApplicable"),
-])
-    .nullable()
-    .refine(
-        (value) => value !== null,
-        { message: "required" }
-    )
-    .transform(
-        (value) => value as RatingAnswer
-    );
-
-
-// ============================================
-// LEARNING VALIDATION
-// ============================================
-
-const learningSchema = z.object({
-    skillDevelopment: ratingAnswerSchema,
-    careerRelevance: ratingAnswerSchema,
-    networking: ratingAnswerSchema,
-});
-
-
-// ============================================
-// SATISFACTION VALIDATION
-// ============================================
-
-const satisfactionSchema = z.object({
-
-    colleagues: ratingAnswerSchema,
-
-    management: ratingAnswerSchema,
-
-    workLifeBalance: ratingAnswerSchema,
-
-    stressManageability: ratingAnswerSchema,
-
-});
-
-
-// ============================================
-// COMPLETE FORM SCHEMA
-// ============================================
-
-const quickEvaluationBaseSchema = z.object({
-
-    financial: z.object({
-
-        period: z.enum(["week", "month", "year"]),
-
-        incomeAfterTax: requiredAmountSchema,
-
-        benefitsValue: optionalAmountSchema,
-
-        jobExpenses: optionalAmountSchema,
-
-        totalCommittedHours: hoursSchema,
-
-    }),
-
-    learning: learningSchema.optional(),
-
-    satisfaction: satisfactionSchema.optional(),
-
-});
-
-type QuickEvaluationFormOutput =
-    z.output<typeof quickEvaluationBaseSchema>;
 
 
 // ============================================
@@ -173,6 +54,13 @@ export default function QuickEvaluation() {
         setResult,
     } = useQuickEvaluationFlow();
 
+    const quickEvaluationSchema = useMemo(
+    () => createQuickEvaluationSchema(
+        preferences?.includedOptionalAreas ?? []
+    ),
+    [preferences?.includedOptionalAreas]
+);
+
 
     // ========================================
     // ROUTE PROTECTION
@@ -185,38 +73,6 @@ export default function QuickEvaluation() {
         }
 
     }, [preferences, router]);
-
-
-    // ========================================
-    // VALIDATION
-    // ========================================
-
-    const quickEvaluationSchema =
-        quickEvaluationBaseSchema.superRefine((values, ctx) => {
-
-            if (
-                preferences?.includedOptionalAreas.includes("learning") &&
-                !values.learning
-            ) {
-                ctx.addIssue({
-                    code: "custom",
-                    path: ["learning"],
-                    message: "Learning input is required.",
-                });
-            }
-
-            if (
-                preferences?.includedOptionalAreas.includes("satisfaction") &&
-                !values.satisfaction
-            ) {
-                ctx.addIssue({
-                    code: "custom",
-                    path: ["satisfaction"],
-                    message: "Satisfaction input is required.",
-                });
-            }
-
-        });
 
 
     // ========================================
@@ -336,7 +192,7 @@ export default function QuickEvaluation() {
 
             <AppScreen scrollable>
 
-                <View className="flex-1 gap-7 py-6">
+                <View className="flex-1 gap-5 py-6">
 
                     {/* Page introduction */}
                     <View className="gap-2">
@@ -352,22 +208,35 @@ export default function QuickEvaluation() {
                     </View>
 
 
-                    {/* Financial */}
-                    <FinancialSection
-                        currency={preferences.currency}
-                    />
+                    {/* FINANCIAL */}
+<FinancialSection currency={preferences.currency} />
 
+{/* OPTIONAL AREAS */}
+{(
+    preferences.includedOptionalAreas.includes("learning") ||
+    preferences.includedOptionalAreas.includes("satisfaction")
+) && (
+    <View className="py-2">
+      <FormDivider variant="section" />
+    </View>
+)}
 
-                    {/* Learning */}
-                    {preferences.includedOptionalAreas.includes("learning") && (
-                        <LearningSection />
-                    )}
+{preferences.includedOptionalAreas.includes("learning") && (
+    <LearningSection />
+)}
 
+{(
+    preferences.includedOptionalAreas.includes("learning") &&
+    preferences.includedOptionalAreas.includes("satisfaction")
+) && (
+    <View className="py-2">
+      <FormDivider variant="section" />
+    </View>
+)}
 
-                    {/* Satisfaction */}
-                    {preferences.includedOptionalAreas.includes("satisfaction") && (
-                        <SatisfactionSection />
-                    )}
+{preferences.includedOptionalAreas.includes("satisfaction") && (
+    <SatisfactionSection />
+)}
 
 
                     {/* Submit */}

@@ -65,24 +65,24 @@
   },
   "amountsNote": "All amounts are in {{currency}}.",
   "income": {
-    "label": "Take-home income",
+    "label": "Take-home pay (after tax)",
     "placeholder": "e.g. 2500.00",
     "helper": "Total income after taxes, including salary, bonuses, tips and commissions."
   },
   "benefits": {
-    "label": "Additional benefits",
+    "label": "Extra benefits",
     "placeholder": "e.g. 100.00",
-    "helper": "Optional. Estimated value of free meals, accommodation or other benefits."
+    "helper": "Estimated money saved on meals, accommodation, etc."
   },
   "expenses": {
-    "label": "Job-related expenses",
+    "label": "Work expenses",
     "placeholder": "e.g. 150.00",
-    "helper": "Optional. Travel, additional food, equipment and other costs caused by this job."
+    "helper": "Travel, work meals, equipment, etc."
   },
   "hours": {
-    "label": "Total committed hours",
+    "label": "Total hours",
     "placeholder": "e.g. 180",
-    "helper": "Include actual work, commuting and any required work at home."
+    "helper": "Work + commute + work at home"
   },
   "validation": {
     "invalidAmount": "Enter a valid amount using up to two decimal places.",
