@@ -17,6 +17,8 @@ export interface AreaStatusItem {
     title: string;
     label: string;
     tone: AreaStatusTone;
+    value?: string | null;
+    valueCaption?: string;
 }
 
 interface AreaStatusListProps {
@@ -66,6 +68,7 @@ export function AreaStatusList({ areas }: AreaStatusListProps) {
                             key={item.area}
                             className="flex-row items-center gap-3"
                         >
+                            {/* ICON */}
                             <View
                                 className="h-10 w-10 items-center justify-center rounded-xl"
                                 style={{
@@ -79,6 +82,7 @@ export function AreaStatusList({ areas }: AreaStatusListProps) {
                                 />
                             </View>
 
+                            {/* AREA NAME AND STATUS */}
                             <View className="flex-1 gap-0.5">
                                 <AppText variant="label">
                                     {item.title}
@@ -91,6 +95,23 @@ export function AreaStatusList({ areas }: AreaStatusListProps) {
                                     {item.label}
                                 </AppText>
                             </View>
+
+                            {/* RESULT VALUE */}
+                            <View className="items-end gap-0">
+                                <AppText variant="title">
+                                    {item.value ?? "—"}
+                                </AppText>
+
+                                {item.valueCaption && (
+                                    <AppText
+                                        variant="caption"
+                                        color="muted"
+                                    >
+                                        {item.valueCaption}
+                                    </AppText>
+                                )}
+                            </View>
+
                         </View>
                     );
                 })}

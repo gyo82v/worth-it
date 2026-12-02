@@ -301,7 +301,8 @@
     "fair": "Fair",
     "needsAttention": "Needs attention",
     "notRated": "Not rated",
-    "notEvaluated": "Not evaluated"
+    "notEvaluated": "Not evaluated",
+    "perHour": "per hour"
 },
   "overall": {
     "title": "Your overall result",

@@ -7,14 +7,9 @@ import {AppScreen, AppText, Button} from "@/components/ui";
 import { useTheme } from "@/theme";
 
 import { useQuickEvaluationFlow } from "@/providers/QuickEvaluationFlowProvider";
-import { RatingResultCard } from "@/components/evaluation/results/RatingResultCard";
-import { FinancialResultCard } from "@/components/evaluation/results/FinancialResultCard";
 import { OverallResultCard } from "@/components/evaluation/results/OverallResultCard";
 import { ShareEvaluationCard } from "@/components/evaluation/results/ShareEvaluationCard";
 import {AreaStatusList, type AreaStatusItem, type AreaStatusTone} from "@/components/evaluation/results/AreaStatusList";
-
-import type { QuickEvaluationResult } from "@/types/quickEvaluation";
-
 
 // ============================================
 // MAIN RESULTS SCREEN
@@ -41,6 +36,7 @@ export default function QuickEvaluationResults() {
     const financialRequirementIsBlocking =
     result.areaResults.financial.financialRequirementMet === false &&
     result.preferences.mainGoal !== "careerGrowth";
+
 
     // ========================================
     // FORMATTING
@@ -139,15 +135,16 @@ const financialStatus: AreaStatusItem = {
             : financialResult.financialRequirementMet
                 ? t("quick.results.areaStatus.targetMet")
                 : t("quick.results.areaStatus.belowTarget"),
+
+    // Display effective hourly earnings.
+    value: formattedHourlyEarnings,
+    valueCaption: t("quick.results.areaStatus.perHour"),
 };
 
-const learningRating = getRatingStatus(
-    result.areaResults.learning?.score
-);
-
-const satisfactionRating = getRatingStatus(
-    result.areaResults.satisfaction?.score
-);
+const learningScore = result.areaResults.learning?.score;
+const satisfactionScore = result.areaResults.satisfaction?.score;
+const learningRating = getRatingStatus(learningScore);
+const satisfactionRating = getRatingStatus(satisfactionScore);
 
 const areaStatuses: AreaStatusItem[] = [
     financialStatus,
@@ -155,11 +152,19 @@ const areaStatuses: AreaStatusItem[] = [
         area: "learning",
         title: t("quick.results.learning.title"),
         ...learningRating,
+        value:
+            learningScore === null || learningScore === undefined
+                ? null
+                : `${Math.round(learningScore)}/100`,
     },
     {
         area: "satisfaction",
         title: t("quick.results.satisfaction.title"),
         ...satisfactionRating,
+        value:
+            satisfactionScore === null || satisfactionScore === undefined
+                ? null
+                : `${Math.round(satisfactionScore)}/100`,
     },
 ];
 
@@ -334,49 +339,6 @@ if (verdictLabel) {
                 />
 
                 <AreaStatusList areas={areaStatuses} />
-
-                {/* ================================= */}
-                {/* FINANCIAL */}
-                {/* ================================= */}
-
-                <FinancialResultCard
-                   result={financialResult}
-                   weight={result.preferences.weights.financial}
-                   formattedHourlyEarnings={formattedHourlyEarnings}
-                   currencyFormat={currencyFormat}
-                   period={result.input.financial.period}
-                />
-
-
-                {/* ================================= */}
-                {/* LEARNING */}
-                {/* ================================= */}
-
-                {result.areaResults.learning && (
-                    <RatingResultCard
-                        title={t("quick.results.learning.title")}
-                        result={result.areaResults.learning}
-                        weight={result.preferences.weights.learning}
-                        averageLabel={t("quick.results.learning.average")}
-                        noRatingsLabel={t("quick.results.learning.noRatings")}
-                    />
-                )}
-
-
-                {/* ================================= */}
-                {/* SATISFACTION */}
-                {/* ================================= */}
-
-                {result.areaResults.satisfaction && (
-                    <RatingResultCard
-                        title={t("quick.results.satisfaction.title")}
-                        result={result.areaResults.satisfaction}
-                        weight={result.preferences.weights.satisfaction}
-                        averageLabel={t("quick.results.satisfaction.average")}
-                        noRatingsLabel={t("quick.results.satisfaction.noRatings")}
-                    />
-                )}
-
 
                 {/* ================================= */}
                 {/* SHARE */}
