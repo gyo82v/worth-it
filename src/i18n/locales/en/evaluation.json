@@ -12,7 +12,12 @@
     "notIncluded": "Not included",
     "yes": "Yes",
     "no": "No",
-    "notApplicable": "Not applicable"
+    "notApplicable": "Not applicable",
+    "chooseCurrency": "Choose a currency",
+    "searchCurrency": "Search by name, code or symbol",
+    "noCurrenciesFound": "No currencies found",
+    "clearSearch": "Clear search",
+    "close": "Close"
   },
   "quick": {
     "submit": "Calculate evaluation",
@@ -20,8 +25,9 @@
     "description": "Get a quick estimate of what you really earn per hour using just a few essential details about your job.",
     "setup": {
       "navigationTitle": "Personalise",
-      "title": "Let's personalise your evaluation",
-      "description": "Choose what matters most to you. You can keep the default settings and start straight away.",
+      "currencyDescription": "Used for all amounts in this evaluation.",
+      "title": "Set up your evaluation",
+      "description": "Choose your priorities and financial preferences.",
       "mainPriority": "What matters most to you?",
       "balanced": {
         "title": "Everything equally",
@@ -44,11 +50,10 @@
       "learningDescription": "Skills and career development.",
       "satisfactionDescription": "Colleagues, management and work-life balance.",
       "priorityIncluded": "Included because this is your main priority.",
-      "financialTarget": "Minimum acceptable hourly earnings",
-      "financialTargetDescription": "How much must you earn per hour for a job to meet your financial expectations?",
-      "minimumEarnings": "Minimum earnings per hour",
+      "financialTarget": "Financial target",
+      "minimumEarnings": "Minimum hourly earnings",
       "targetPlaceholder": "e.g. 12.00",
-      "targetOptional": "Optional. Leave empty if you don't have a target.",
+      "targetOptional": "Optional",
       "invalidHourlyTarget": "Enter a valid amount greater than zero.",
       "start": "Start evaluation"
     },

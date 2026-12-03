@@ -3,8 +3,11 @@ import { ComponentProps } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import CurrencyPicker from "./shared/CurrencyPicker";
+import {CURRENCY_CODES, isCurrencyCode} from "@/data/currencies";
+import FormDivider from "./quick/FormDivider";
 
-import { View, Switch } from "react-native";
+import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 
@@ -12,13 +15,8 @@ import {
     AppScreen,
     AppText,
     Button,
-    Card,
-    SelectField,
-    SelectableCard,
     TextField,
 } from "@/components/ui";
-
-import type { SelectOption } from "@/components/ui";
 
 import { useTheme } from "@/theme";
 
@@ -32,31 +30,8 @@ import type {
     EvaluationPreferences,
     OptionalEvaluationArea,
 } from "@/types/quickEvaluation";
-
-
-// ============================================
-// OPTIONS
-// ============================================
-
-const CURRENCY_CODES = [
-    "EUR",
-    "GBP",
-    "USD",
-    "AUD",
-    "CAD",
-    "CHF",
-] as const;
-
-type CurrencyCode = typeof CURRENCY_CODES[number];
-
-const currencyOptions: SelectOption<CurrencyCode>[] = [
-    { label: "EUR – Euro", value: "EUR" },
-    { label: "GBP – British Pound", value: "GBP" },
-    { label: "USD – US Dollar", value: "USD" },
-    { label: "AUD – Australian Dollar", value: "AUD" },
-    { label: "CAD – Canadian Dollar", value: "CAD" },
-    { label: "CHF – Swiss Franc", value: "CHF" },
-];
+import EvaluationAreaToggleCard from "./shared/EvaluationAreaToggleCard";
+import EvaluationGoalSelector from "./shared/EvaluationGoalSelector";
 
 
 // ============================================
@@ -150,6 +125,19 @@ export default function PersonalisationScreen({
         },
     ];
 
+    const balancedOption = {
+      value: "balanced" as const,
+      title: t("quick.setup.balanced.title"),
+      description: t("quick.setup.balanced.description"),
+      icon: (<Ionicons name="scale-outline" size={24} color={theme.primary} />)
+    };
+
+    const priorityOptions = goalOptions.map((goal) => ({
+      value: goal.value,
+      title: t(`quick.setup.goals.${goal.value}.title`),
+      icon: (<Ionicons name={goal.icon} size={24} color={theme.primary} />)
+    }));
+
 
     // ========================================
     // DEFAULT VALUES
@@ -173,6 +161,8 @@ export default function PersonalisationScreen({
     // FORM
     // ========================================
 
+    const initialCurrency = initialPreferences?.currency;
+
     const {
         control,
         handleSubmit,
@@ -191,8 +181,7 @@ export default function PersonalisationScreen({
 
             includedOptionalAreas: normalizedInitialAreas,
 
-            currency:
-                (initialPreferences?.currency as CurrencyCode) ?? "EUR",
+            currency: isCurrencyCode(initialCurrency) ? initialCurrency : "EUR",
 
             minimumHourlyEarnings:
                 initialPreferences?.minimumHourlyEarnings?.toString() ?? "",
@@ -284,7 +273,7 @@ export default function PersonalisationScreen({
     return (
         <AppScreen scrollable>
 
-            <View className="flex-1 gap-7 py-6">
+            <View className="flex-1 gap-5 py-6">
 
                 {/* ================================= */}
                 {/* INTRODUCTION */}
@@ -305,92 +294,28 @@ export default function PersonalisationScreen({
                 {/* 1. MAIN PRIORITY */}
                 {/* ================================= */}
 
-                <View className="gap-3">
+                <Controller
+                    control={control}
+                    name="mainGoal"
+                    render={({ field: { value, onChange } }) => (
 
-                    <AppText variant="h2">
-                        {t("quick.setup.mainPriority")}
-                    </AppText>
-
-
-                    <Controller
-                        control={control}
-                        name="mainGoal"
-                        render={({ field: { value, onChange } }) => (
-
-                            <View className="gap-3">
-
-                                {/* Balanced default */}
-                                <SelectableCard
-                                    layout="horizontal"
-                                    title={t("quick.setup.balanced.title")}
-                                    description={t("quick.setup.balanced.description")}
-                                    icon={
-                                        <Ionicons
-                                            name="scale-outline"
-                                            size={24}
-                                            color={theme.primary}
-                                        />
-                                    }
-                                    selected={value === "balanced"}
-                                    onPress={() =>
-                                        handleGoalChange("balanced", onChange)
-                                    }
-                                />
-
-
-                                {/* Other priorities */}
-                                <View className="gap-2">
-
-                                    <AppText
-                                        variant="caption"
-                                        color="muted"
-                                    >
-                                        {t("quick.setup.choosePriority")}
-                                    </AppText>
-
-                                    <View className="flex-row gap-2">
-
-                                        {goalOptions.map((goal) => (
-
-                                            <SelectableCard
-                                                key={goal.value}
-                                                layout="vertical"
-                                                title={t(
-                                                    `quick.setup.goals.${goal.value}.title`
-                                                )}
-                                                icon={
-                                                    <Ionicons
-                                                        name={goal.icon}
-                                                        size={24}
-                                                        color={theme.primary}
-                                                    />
-                                                }
-                                                selected={value === goal.value}
-                                                onPress={() =>
-                                                    handleGoalChange(
-                                                        goal.value,
-                                                        onChange
-                                                    )
-                                                }
-                                                style={{ flex: 1, minWidth: 0 }}
-                                            />
-
-                                        ))}
-
-                                    </View>
-
-                                </View>
-
-                            </View>
-                        )}
+                    <EvaluationGoalSelector
+                        title={t("quick.setup.mainPriority")}
+                        priorityLabel={t("quick.setup.choosePriority")}
+                        selectedGoal={value}
+                        onSelect={(nextGoal) => handleGoalChange(nextGoal, onChange)}
+                        featuredOption={balancedOption}
+                        options={priorityOptions}
                     />
-
-                </View>
-
-
+                    )}
+                />
                 {/* ================================= */}
                 {/* 2. ADDITIONAL AREAS */}
                 {/* ================================= */}
+
+                <View className="py-2">
+                  <FormDivider variant="section" />
+                </View>
 
                 <View className="gap-3">
 
@@ -405,112 +330,59 @@ export default function PersonalisationScreen({
                     </View>
 
 
-                    <Controller
-                        control={control}
-                        name="includedOptionalAreas"
-                        render={({ field: { value, onChange } }) => {
+                   <Controller
+                      control={control}
+                      name="includedOptionalAreas"
+                      render={({ field: { value, onChange } }) => (
 
-                            return (
-                                <View className="gap-3">
+                        <View className="gap-3">
 
-                                    {/* Learning */}
-                                    <Card variant="outlined">
+                           {/* LEARNING */}
+                           <EvaluationAreaToggleCard
+                             title={t("common.learning")}
+                             description={t("quick.setup.learningDescription")}
+                             value={value.includes("learning")}
+                             onValueChange={(enabled) =>
+                               handleAreaChange(
+                                "learning",
+                                enabled,
+                                value,
+                                onChange
+                               )
+                             }
+                             disabled={requiredArea === "learning"}
+                             statusLabel={
+                                requiredArea === "learning"
+                                ? t("common.required")
+                                : undefined
+                              }
+                            />
 
-                                        <View className="flex-row items-center gap-3">
+            {/* SATISFACTION */}
+            <EvaluationAreaToggleCard
+                title={t("common.satisfaction")}
+                description={t("quick.setup.satisfactionDescription")}
+                value={value.includes("satisfaction")}
+                onValueChange={(enabled) =>
+                    handleAreaChange(
+                        "satisfaction",
+                        enabled,
+                        value,
+                        onChange
+                    )
+                }
+                disabled={requiredArea === "satisfaction"}
+                statusLabel={
+                    requiredArea === "satisfaction"
+                        ? t("common.required")
+                        : undefined
+                }
+            />
 
-                                            <View className="flex-1 gap-1">
-                                                <AppText variant="title">
-                                                    {t("common.learning")}
-                                                </AppText>
+        </View>
 
-                                                <AppText
-                                                    variant="bodySmall"
-                                                    color="muted"
-                                                >
-                                                    {t("quick.setup.learningDescription")}
-                                                </AppText>
-
-                                                {requiredArea === "learning" && (
-                                                  <AppText variant="caption" color="primary">
-                                                   {t("quick.setup.priorityIncluded")}
-                                                  </AppText>
-                                                )}
-                                            </View>
-
-                                            <Switch
-                                                value={value.includes("learning")}
-                                                onValueChange={(enabled) =>
-                                                    handleAreaChange(
-                                                        "learning",
-                                                        enabled,
-                                                        value,
-                                                        onChange
-                                                    )
-                                                }
-                                                disabled={requiredArea === "learning"}
-                                                trackColor={{
-                                                    false: theme.border,
-                                                    true: theme.primary,
-                                                }}
-                                                thumbColor={theme.surface}
-                                                accessibilityLabel={t("common.learning")}
-                                            />
-
-                                        </View>
-                                    </Card>
-
-
-                                    {/* Satisfaction */}
-                                    <Card variant="outlined">
-
-                                        <View className="flex-row items-center gap-3">
-
-                                            <View className="flex-1 gap-1">
-                                                <AppText variant="title">
-                                                    {t("common.satisfaction")}
-                                                </AppText>
-
-                                                <AppText
-                                                    variant="bodySmall"
-                                                    color="muted"
-                                                >
-                                                    {t("quick.setup.satisfactionDescription")}
-                                                </AppText>
-
-                                                {requiredArea === "satisfaction" && (
-                                                  <AppText variant="caption" color="primary">
-                                                    {t("quick.setup.priorityIncluded")}
-                                                  </AppText>
-                                                )}
-                                            </View>
-
-                                            <Switch
-                                                value={value.includes("satisfaction")}
-                                                onValueChange={(enabled) =>
-                                                    handleAreaChange(
-                                                        "satisfaction",
-                                                        enabled,
-                                                        value,
-                                                        onChange
-                                                    )
-                                                }
-                                                disabled={requiredArea === "satisfaction"}
-                                                trackColor={{
-                                                    false: theme.border,
-                                                    true: theme.primary,
-                                                }}
-                                                thumbColor={theme.surface}
-                                                accessibilityLabel={t("common.satisfaction")}
-                                            />
-
-                                        </View>
-
-                                    </Card>
-
-                                </View>
-                            );
-                        }}
-                    />
+    )}
+/>
 
                 </View>
 
@@ -519,15 +391,15 @@ export default function PersonalisationScreen({
                 {/* 3. FINANCIAL TARGET */}
                 {/* ================================= */}
 
+                <View className="py-2">
+                  <FormDivider variant="section" />
+                </View>
+
                 <View className="gap-3">
 
                     <View className="gap-1">
                         <AppText variant="h2">
                             {t("quick.setup.financialTarget")}
-                        </AppText>
-
-                        <AppText variant="bodySmall" color="muted">
-                            {t("quick.setup.financialTargetDescription")}
                         </AppText>
                     </View>
 
@@ -557,20 +429,22 @@ export default function PersonalisationScreen({
                             )}
                         />
 
+                         <View className="py-2">
+                          <FormDivider variant="section" />
+                         </View>
+
 
                         <Controller
-                            control={control}
-                            name="currency"
-                            render={({ field: { value, onChange } }) => (
-
-                                <SelectField
-                                    label={t("common.currency")}
-                                    value={value}
-                                    onValueChange={onChange}
-                                    options={currencyOptions}
-                                />
-
-                            )}
+                          control={control}
+                          name="currency"
+                          render={({ field: { value, onChange } }) => (
+                          <CurrencyPicker
+                            label={t("common.currency")}
+                            value={value}
+                            onValueChange={onChange}
+                            helperText={t("quick.setup.currencyDescription")}
+                          />
+                          )}
                         />
 
                     </View>
