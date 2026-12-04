@@ -1,3 +1,5 @@
+
+/*
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -23,7 +25,7 @@ export function useLanguageSync(profile: UserProfile | null) {
 
     loadLanguage();
   }, [i18n]);
-}
+}*/
 
 
 

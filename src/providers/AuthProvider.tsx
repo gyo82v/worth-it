@@ -1,5 +1,4 @@
 import { createContext, useEffect, useState, useContext } from "react"
-import { useLanguageSync } from "@/hooks/useLanguageSync";
 import type { User as FirebaseUser } from "firebase/auth"
 import type {AuthContextValue} from "@/types/firebase"
 import type { UserProfile } from "@/types/user"
@@ -25,7 +24,6 @@ export function AuthProvider({children}:{children: React.ReactNode}){
     const [user, setUser] = useState<FirebaseUser | null>(null)
     const [profile, setProfile] = useState<UserProfile | null>(null)
     const [loading, setLoading] = useState(true)
-    useLanguageSync(profile);
 
     useEffect(() => {
         let profileUnsub: (() => void) | null = null

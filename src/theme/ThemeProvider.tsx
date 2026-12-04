@@ -1,12 +1,14 @@
-import { ReactNode, useEffect, useState } from "react";
+
+import { ReactNode, useCallback, useEffect, useState } from "react";
 import { Appearance } from "react-native";
 
-import { useAuth } from "@/providers/AuthProvider";
+import { usePreferences } from "@/providers/PreferencesContext";
 
 import { lightTheme, darkTheme } from "./theme";
 import { ThemeContext } from "./ThemeContext";
 
-import type { ThemeMode } from "../types/theme";
+import type { ThemeMode } from "@/types/theme";
+import type { ThemePreference } from "@/types/preferences";
 
 interface Props {
   children: ReactNode;
@@ -19,38 +21,50 @@ function getSystemMode(): ThemeMode {
 }
 
 export default function ThemeProvider({ children }: Props) {
-  const { profile } = useAuth();
+  const { preferences, updatePreferences } = usePreferences();
 
-  const [mode, setMode] = useState<ThemeMode>(getSystemMode);
+  const preference = preferences.theme;
 
+  const [systemMode, setSystemMode] = useState<ThemeMode>(getSystemMode);
+
+  // Listen for changes to the device's appearance.
   useEffect(() => {
     const subscription = Appearance.addChangeListener(
       ({ colorScheme }) => {
-        if (!profile?.theme) {
-          setMode(
-            colorScheme === "dark"
-              ? "dark"
-              : "light"
-          );
-        }
+        setSystemMode(
+          colorScheme === "dark"
+            ? "dark"
+            : "light"
+        );
       }
     );
 
     return () => subscription.remove();
-  }, [profile?.theme]);
+  }, []);
 
-  useEffect(() => {
-    if (profile?.theme) {
-      setMode(profile.theme);
-      return;
-    }
+  // Update the user's selected preference.
+  const setPreference = useCallback(
+    (nextPreference: ThemePreference) => {
+      return updatePreferences({ theme: nextPreference });
+    },
+    [updatePreferences]
+  );
 
-    setMode(getSystemMode());
-  }, [profile?.theme]);
+  // Keep the previous setMode API for compatibility.
+  const setMode = useCallback(
+    (nextMode: ThemeMode) => {
+      void setPreference(nextMode).catch((error: unknown) => {
+        console.error("Failed to update theme preference:", error);
+      });
+    },
+    [setPreference]
+  );
 
-  function changeMode(nextMode: ThemeMode) {
-    setMode(nextMode);
-  }
+  // Calculate the effective theme.
+  const mode: ThemeMode =
+    preference === "system"
+      ? systemMode
+      : preference;
 
   const theme =
     mode === "dark"
@@ -62,7 +76,9 @@ export default function ThemeProvider({ children }: Props) {
       value={{
         theme,
         mode,
-        setMode: changeMode,
+        preference,
+        setPreference,
+        setMode,
       }}
     >
       {children}
