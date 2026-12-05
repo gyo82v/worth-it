@@ -10,5 +10,15 @@
   "items_one": "{{count}} item",
   "items_other": "{{count}} items",
   "back": "Back",
-  "test": "If you see this the language is working fine."
+  "test": "If you see this the language is working fine.",
+  "preferences": {
+      "title": "Preferences",
+      "appearance": "Appearance",
+      "appearanceDescription": "Choose how Worth It looks.",
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark",
+      "language": "Language",
+      "languageDescription": "Choose the language used in the app."
+    }
 }

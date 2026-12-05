@@ -1,14 +1,17 @@
+
 import { ReactNode } from "react";
 import { ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useTheme } from "@/theme";
+import AppHeader from "@/components/layout/AppHeader";
 
 interface AppScreenProps {
   children: ReactNode;
   scrollable?: boolean;
   padded?: boolean;
   center?: boolean;
+  showHeader?: boolean;
 }
 
 export default function AppScreen({
@@ -16,6 +19,7 @@ export default function AppScreen({
   scrollable = false,
   padded = true,
   center = false,
+  showHeader = false,
 }: AppScreenProps) {
   const { theme } = useTheme();
 
@@ -34,11 +38,13 @@ export default function AppScreen({
   return (
     <SafeAreaView
       style={{
-    flex: 1,
-    backgroundColor: theme.background,
-  }}
+        flex: 1,
+        backgroundColor: theme.background,
+      }}
       edges={["top", "bottom"]}
     >
+      {showHeader && <AppHeader />}
+
       {scrollable ? (
         <ScrollView
           className="flex-1"

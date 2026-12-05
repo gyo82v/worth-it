@@ -1,23 +1,11 @@
-import { AppScreen, AppText, Card } from "@/components/ui";
+import { AppScreen, AppText } from "@/components/ui";
 
-export default function Index() {
+export default function Profile() {
   return (
-    <AppScreen center>
-       <Card>
-         <AppText variant="display" align="center" color="primary">
-        Profile here.
+    <AppScreen showHeader center>
+      <AppText variant="h2">
+        Profile page here
       </AppText>
-      <AppText
-        variant="body"
-        align="center"
-       style={{
-                marginTop: 8,
-            }}
-        color="muted"
-      >
-        This is the profile page. You can add your profile information here.
-      </AppText>
-       </Card>
     </AppScreen>
   );
 }

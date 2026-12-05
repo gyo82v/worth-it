@@ -9,5 +9,15 @@
   "lightMode": "Light mode",
   "items_one": "{{count}} item",
   "items_other": "{{count}} items",
-  "back": "Back"
-}
+  "back": "Back",
+  "preferences": {
+      "title": "Préférences",
+      "appearance": "Apparence",
+      "appearanceDescription": "Choisissez l'apparence de Worth It.",
+      "system": "Système",
+      "light": "Clair",
+      "dark": "Sombre",
+      "language": "Langue",
+      "languageDescription": "Choisissez la langue de l'application."
+    }
+  }
