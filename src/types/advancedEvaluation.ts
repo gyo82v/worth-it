@@ -383,6 +383,54 @@ export type AdvancedAdditionalFactorsInput = {
 };
 
 
+// ============================================
+// ADDITIONAL FACTORS — SUMMARY TYPES
+// ============================================
+
+export type AdvancedPredefinedAdditionalFactorKey =
+    | "paidHolidays"
+    | "parentalLeave"
+    | "pensionContribution"
+    | "healthInsurance"
+    | "mealsAccommodation"
+    | "relocation"
+    | "workingArrangement"
+    | "contractStability";
+
+
+export type AdvancedAdditionalFactorSummaryItem = {
+    id: string;
+
+    // Identifies the predefined field or custom entry.
+    key: AdvancedPredefinedAdditionalFactorKey | "custom";
+
+    // Original selected value, or custom factor name.
+    value: string | number;
+
+    impact: AdvancedFactorImpact;
+
+    // Used only by custom factors.
+    description?: string;
+};
+
+
+export type AdvancedUnknownAdditionalFactor = {
+    key: AdvancedPredefinedAdditionalFactorKey;
+};
+
+
+export type AdvancedAdditionalFactorsSummary = {
+    positive: AdvancedAdditionalFactorSummaryItem[];
+
+    negative: AdvancedAdditionalFactorSummaryItem[];
+
+    neutral: AdvancedAdditionalFactorSummaryItem[];
+
+    unknown: AdvancedUnknownAdditionalFactor[];
+};
+
+
+
 /// ============================================
 // COMPLETE ADVANCED EVALUATION INPUT
 // ============================================
