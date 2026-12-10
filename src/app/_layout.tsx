@@ -6,6 +6,7 @@ import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import AppProvider from "@/providers/AppProvider";
 import { QuickEvaluationFlowProvider} from "@/providers/QuickEvaluationFlowProvider";
+import { AdvancedEvaluationFlowProvider } from "@/providers/AdvancedEvaluationFlowProvider";
 import { usePreferences } from "@/providers/PreferencesContext";
 import { useTheme } from "@/theme";
 
@@ -50,20 +51,25 @@ function RootLayoutContent() {
 
   return (
     <QuickEvaluationFlowProvider>
-      <Stack>
-        <Stack.Screen
-          name="(tabs)"
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen name="evaluation/quick" />
-        <Stack.Screen name="evaluation/quick-results" />
-        <Stack.Screen name="evaluation/advanced" />
-        <Stack.Screen name="preferences" />
-      </Stack>
+        <AdvancedEvaluationFlowProvider>
+            <Stack>
+                <Stack.Screen
+                    name="(tabs)"
+                    options={{ headerShown: false }}
+                />
 
-      <StatusBar style={mode === "dark" ? "light" : "dark"} />
+                <Stack.Screen name="evaluation/quick" />
+                <Stack.Screen name="evaluation/quick-results" />
+
+                <Stack.Screen name="evaluation/advanced" />
+
+                <Stack.Screen name="preferences" />
+            </Stack>
+
+            <StatusBar style={mode === "dark" ? "light" : "dark"} />
+        </AdvancedEvaluationFlowProvider>
     </QuickEvaluationFlowProvider>
-  );
+  )
 }
 
 export default function RootLayout() {

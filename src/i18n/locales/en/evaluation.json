@@ -370,6 +370,471 @@
         "credits": "Does this job count towards required academic credits?",
         "curriculum": "Do you need this job to fulfil a course or curriculum requirement?"
       }
+    },
+    "setup": {
+    "title": "Personalise your evaluation",
+    "description": "Choose what matters most to you when evaluating this job.",
+    "priorityTitle": "What is your main priority?",
+    "priorityDescription": "Choose the area you want to prioritise.",
+    "goals": {
+      "money": "Money",
+      "careerGrowth": "Career growth",
+      "satisfaction": "Satisfaction",
+      "balanced": "Balanced",
+      "balancedDescription": "Give equal importance to all three areas."
+    },
+    "start": "Start evaluation",
+    "currency": "Currency",
+    "minimumHourlyEarnings": "Minimum acceptable hourly earnings",
+    "minimumHourlyEarningsDescription": "Optional. Set your minimum target to receive a financial score and an overall evaluation."
+  },
+  "financial": {
+    "title": "Financial details",
+    "period": {
+      "label": "How often do you receive these amounts?",
+      "week": "Weekly",
+      "month": "Monthly",
+      "year": "Yearly",
+      "helper": "Use the same period for all income, expenses and time entries."
+    },
+    "answerStates": {
+      "notApplicable": "Not applicable",
+      "unknown": "Unknown"
+    },
+    "income": {
+      "title": "Income",
+      "baseSalary": {
+        "label": "Base salary after tax",
+        "placeholder": "Enter take-home pay",
+        "helper": "Regular take-home pay, excluding separately entered bonuses and tips."
+      },
+      "bonuses": {
+        "label": "Bonuses",
+        "placeholder": "Enter average bonuses",
+        "helper": "Average bonus amount for the selected period."
+      },
+      "tipsAndCommissions": {
+        "label": "Tips and commissions",
+        "placeholder": "Enter average amount",
+        "helper": "Average tips or commissions for the selected period."
+      }
+    },
+    "expenses": {
+      "title": "Job expenses",
+      "transport": {
+        "label": "Transport and commuting costs",
+        "placeholder": "Enter transport costs"
+      },
+      "meals": {
+        "label": "Meals at work",
+        "placeholder": "Enter meal costs"
+      },
+      "uniformAndEquipment": {
+        "label": "Uniform and equipment",
+        "placeholder": "Enter costs"
+      },
+      "trainingAndCertifications": {
+        "label": "Training and certifications",
+        "placeholder": "Enter costs"
+      }
+    },
+    "time": {
+      "title": "Time commitment",
+      "paidWorkingHours": {
+        "label": "Paid working hours",
+        "placeholder": "Enter paid hours",
+        "helper": "Include regular hours and paid overtime."
+      },
+      "unpaidOvertime": {
+        "label": "Unpaid overtime",
+        "placeholder": "Enter unpaid hours"
+      },
+      "commuting": {
+        "label": "Commuting time",
+        "placeholder": "Enter commuting hours"
+      },
+      "homePreparation": {
+        "label": "Work at home and preparation",
+        "placeholder": "Enter additional hours",
+        "helper": "Only include time not already counted as paid working hours."
+      },
+      "trainingOutsideWork": {
+        "label": "Training outside work",
+        "placeholder": "Enter additional hours",
+        "helper": "Only include training time outside paid working hours."
+      }
+    },
+    "custom": {
+      "entry": "Custom entry",
+      "name": "Description",
+      "namePlaceholder": "Enter a name",
+      "amount": "Amount",
+      "amountPlaceholder": "Enter amount",
+      "hours": "Hours",
+      "hoursPlaceholder": "Enter hours",
+      "remove": "Remove",
+      "addIncome": "Add other income",
+      "addExpense": "Add other expense",
+      "addTime": "Add other time"
+    },
+    "validation": {
+      "invalidAmount": "Enter a valid non-negative amount.",
+      "required": "This field is required."
     }
+  },
+  "career": {
+    "title": "Career growth",
+    "answerStates": {
+      "notApplicable": "Not applicable",
+      "unknown": "Unknown"
+    },
+    "questions": {
+      "skillDevelopment": {
+        "title": "Skill development",
+        "helper": "How much does this job help you develop useful skills?",
+        "scale": {
+          "1": {
+            "label": "Very poor",
+            "description": "Offers almost no opportunities to learn or improve skills."
+          },
+          "2": {
+            "label": "Poor",
+            "description": "Provides limited opportunities for skill development."
+          },
+          "3": {
+            "label": "Average",
+            "description": "Offers some opportunities to learn and develop."
+          },
+          "4": {
+            "label": "Good",
+            "description": "Provides regular opportunities to develop useful skills."
+          },
+          "5": {
+            "label": "Excellent",
+            "description": "Offers strong opportunities to learn, improve and master new skills."
+          }
+        }
+      },
+      "networking": {
+        "title": "Networking",
+        "helper": "How much does this job help you build useful professional connections?",
+        "scale": {
+          "1": {
+            "label": "Very poor",
+            "description": "Almost no opportunities to meet useful professional contacts."
+          },
+          "2": {
+            "label": "Poor",
+            "description": "Few opportunities to build professional connections."
+          },
+          "3": {
+            "label": "Average",
+            "description": "Some opportunities to meet and connect with others."
+          },
+          "4": {
+            "label": "Good",
+            "description": "Good opportunities to build useful professional relationships."
+          },
+          "5": {
+            "label": "Excellent",
+            "description": "Excellent opportunities to develop a valuable professional network."
+          }
+        }
+      },
+      "academicCredits": {
+        "title": "Academic credits",
+        "helper": "Does this job provide credits or recognised academic benefits?",
+        "options": {
+          "yes": "Yes",
+          "no": "No",
+          "notApplicable": "N/A",
+          "unknown": "Unknown"
+        }
+      },
+      "curriculumRelevance": {
+        "title": "Curriculum relevance",
+        "helper": "How relevant is this job to your studies or professional direction?",
+        "scale": {
+          "1": {
+            "label": "Not relevant",
+            "description": "The job has almost no connection to your studies or career direction."
+          },
+          "2": {
+            "label": "Slightly relevant",
+            "description": "The job has limited relevance to your studies or career direction."
+          },
+          "3": {
+            "label": "Moderately relevant",
+            "description": "The job has some useful connection to your studies or career direction."
+          },
+          "4": {
+            "label": "Relevant",
+            "description": "The job is strongly connected to your studies or career direction."
+          },
+          "5": {
+            "label": "Very relevant",
+            "description": "The job is highly aligned with your studies and future career."
+          }
+        }
+      }
+    }
+  },
+  "satisfaction": {
+    "title": "Job satisfaction",
+    "answerStates": {
+      "notApplicable": "Not applicable",
+      "unknown": "Unknown"
+    },
+    "questions": {
+      "colleagues": {
+        "title": "Colleagues",
+        "helper": "How would you rate your relationship with your colleagues?",
+        "scale": {
+          "1": {
+            "label": "Very poor",
+            "description": "Relationships with colleagues are difficult or unpleasant."
+          },
+          "2": {
+            "label": "Poor",
+            "description": "There are frequent difficulties or limited support from colleagues."
+          },
+          "3": {
+            "label": "Average",
+            "description": "Relationships are generally acceptable, with some positive and negative aspects."
+          },
+          "4": {
+            "label": "Good",
+            "description": "Colleagues are supportive and relationships are positive."
+          },
+          "5": {
+            "label": "Excellent",
+            "description": "There is a very positive, supportive and collaborative team environment."
+          }
+        }
+      },
+      "management": {
+        "title": "Management",
+        "helper": "How would you rate the way you are treated and supported by management?",
+        "scale": {
+          "1": {
+            "label": "Very poor",
+            "description": "Management provides little support and treatment is consistently negative."
+          },
+          "2": {
+            "label": "Poor",
+            "description": "Support is limited and management often creates difficulties."
+          },
+          "3": {
+            "label": "Average",
+            "description": "Management is acceptable, but there is room for improvement."
+          },
+          "4": {
+            "label": "Good",
+            "description": "Management is supportive, fair and communicates well."
+          },
+          "5": {
+            "label": "Excellent",
+            "description": "Management is highly supportive, respectful and effective."
+          }
+        }
+      },
+      "workLifeBalance": {
+        "title": "Work-life balance",
+        "helper": "How manageable is the balance between your work and personal life?",
+        "scale": {
+          "1": {
+            "label": "Very poor",
+            "description": "Work regularly interferes with your personal life and leaves little time to recover."
+          },
+          "2": {
+            "label": "Poor",
+            "description": "Work frequently makes it difficult to maintain a healthy personal life."
+          },
+          "3": {
+            "label": "Average",
+            "description": "The balance is manageable, although there are some difficulties."
+          },
+          "4": {
+            "label": "Good",
+            "description": "Work generally allows enough time for personal life and recovery."
+          },
+          "5": {
+            "label": "Excellent",
+            "description": "There is a healthy and sustainable balance between work and personal life."
+          }
+        }
+      },
+      "stressManageability": {
+        "title": "Stress manageability",
+        "helper": "How manageable is the stress associated with this job?",
+        "scale": {
+          "1": {
+            "label": "Very poor",
+            "description": "Stress is overwhelming and difficult to manage."
+          },
+          "2": {
+            "label": "Poor",
+            "description": "Stress is frequent and often difficult to handle."
+          },
+          "3": {
+            "label": "Average",
+            "description": "Stress is present but generally manageable."
+          },
+          "4": {
+            "label": "Good",
+            "description": "Stress is usually manageable and does not significantly affect wellbeing."
+          },
+          "5": {
+            "label": "Excellent",
+            "description": "Stress levels are low or very well managed."
+          }
+        }
+      }
+    }
+  },
+  "additionalFactors": {
+    "title": "Additional factors",
+    "description": "Consider other benefits and working conditions that may affect how you feel about this job. These factors do not change your financial, career or satisfaction scores.",
+    "skip": "Skip this section",
+    "skipped": "You have skipped the additional factors section.",
+    "include": "Include additional factors",
+    "unknown": "Unknown",
+    "impactLabel": "How does this affect the job for you?",
+    "impacts": {
+      "positive": "Positive",
+      "neutral": "Neutral",
+      "negative": "Negative"
+    },
+    "options": {
+      "yes": "Yes",
+      "no": "No",
+      "meals": "Meals",
+      "accommodation": "Accommodation",
+      "both": "Both",
+      "neither": "Neither",
+      "temporary": "Temporary",
+      "permanent": "Permanent",
+      "onSite": "On-site",
+      "hybrid": "Hybrid",
+      "remote": "Remote",
+      "fixedTerm": "Fixed-term",
+      "temporarySeasonal": "Temporary / seasonal",
+      "selfEmployed": "Self-employed"
+    },
+    "questions": {
+      "paidHolidays": {
+        "title": "Paid holidays",
+        "helper": "How many paid holiday days do you receive per year?",
+        "label": "Days per year",
+        "placeholder": "Enter number of days"
+      },
+      "parentalLeave": {
+        "title": "Parental leave",
+        "helper": "Does the job provide parental leave?"
+      },
+      "pensionContribution": {
+        "title": "Pension contribution",
+        "helper": "Does the employer contribute to your pension?"
+      },
+      "healthInsurance": {
+        "title": "Health insurance",
+        "helper": "Does the job provide health insurance?"
+      },
+      "mealsAccommodation": {
+        "title": "Meals and accommodation",
+        "helper": "What does the job provide?"
+      },
+      "relocation": {
+        "title": "Relocation",
+        "helper": "Does the job involve relocation?"
+      },
+      "workingArrangement": {
+        "title": "Working arrangement",
+        "helper": "Where would you usually work?"
+      },
+      "contractStability": {
+        "title": "Contract stability",
+        "helper": "What type of contract does the job offer?"
+      }
+    },
+    "custom": {
+      "title": "Other factors",
+      "helper": "Add any other benefits or conditions you want to consider.",
+      "factor": "Custom factor",
+      "add": "Add custom factor",
+      "remove": "Remove",
+      "name": "Name",
+      "namePlaceholder": "e.g. Staff discounts",
+      "description": "Description (optional)",
+      "descriptionPlaceholder": "Add more details if needed"
+    },
+    "validation": {
+      "required": "Please enter a name."
+    }
+  },
+  "flow": {
+    "step": "Step {{current}} of {{total}}",
+    "next": "Next",
+    "back": "Back",
+    "review": "Review answers",
+    "reviewTitle": "Review your evaluation",
+    "reviewDescription": "Check your answers before calculating your job evaluation.",
+    "calculate": "Calculate evaluation"
+  },
+  "review": {
+    "description": "Check your answers before calculating your job evaluation.",
+    "edit": "Edit",
+    "notProvided": "Not provided",
+    "unknown": "Unknown",
+    "notApplicable": "Not applicable",
+    "priority": "Main priority",
+    "minimumHourlyEarnings": "Minimum acceptable hourly earnings",
+    "period": "Evaluation period"
+  },
+  "results": {
+    "title": "Evaluation results",
+    "description": "Here is your assessment of this job.",
+    "overallScore": "Overall score",
+    "noScore": "Not available",
+    "noVerdict": "No verdict available",
+    "scoreUnavailable": "An overall score could not be calculated. Check the financial target and the applicable criteria.",
+    "verdictDescription": "Your result is based on your financial, career and satisfaction priorities.",
+    "verdicts": {
+      "notWorthIt": "Not worth it",
+      "probablyNotWorthIt": "Probably not worth it",
+      "mixed": "It depends",
+      "worthIt": "Worth it",
+      "definitelyWorthIt": "Definitely worth it"
+    },
+    "areas": {
+      "financial": "Financial",
+      "career": "Career growth",
+      "satisfaction": "Satisfaction"
+    },
+    "financialScore": "Financial score",
+    "careerScore": "Career score",
+    "satisfactionScore": "Satisfaction score",
+    "effectiveHourlyEarnings": "Effective hourly earnings",
+    "totalIncome": "Total income after tax",
+    "totalExpenses": "Total job expenses",
+    "netEarnings": "Net earnings after expenses",
+    "committedHours": "Total committed hours",
+    "financialTarget": "Minimum earnings target",
+    "targetNotSet": "No target was provided",
+    "targetMet": "Target reached",
+    "targetNotMet": "Target not reached",
+    "targetUnavailable": "Could not determine whether target was reached",
+    "minimumTarget": "Minimum target: {{target}} per hour",
+    "unavailable": "Not available",
+    "scoredCriteria": "{{count}} criteria included in the score",
+    "priorityBreakdown": "Priority breakdown",
+    "mainPriority": "Main priority",
+    "additionalFactors": "Additional factors",
+    "unknownFactors": "Unknown",
+    "daysPerYear": "days per year",
+    "unknown": "Unknown",
+    "noAdditionalFactors": "No additional factors were provided.",
+    "finish": "Finish"
+  }
   }
 }

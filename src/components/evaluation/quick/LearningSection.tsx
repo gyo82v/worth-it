@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import FormDivider from "./FormDivider";
 import FormSectionHeading from "./FormSectionHeading";
 
-import { AppText } from "@/components/ui";
+
 
 import QuickRatingQuestion from "./QuickRatingQuestion";
 

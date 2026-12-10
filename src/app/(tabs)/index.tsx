@@ -43,7 +43,7 @@ export default function Index() {
             title={tEvaluation("advanced.title")}
             description={tEvaluation("advanced.description")}
             actionLabel={tEvaluation("start")}
-            onPress={() => router.push("/evaluation/advanced")}
+            onPress={() => router.push("/evaluation/advanced-setup")}
           />
         </View>
 
