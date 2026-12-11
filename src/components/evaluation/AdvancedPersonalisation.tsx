@@ -35,6 +35,8 @@ interface AdvancedPersonalisationProps {
 }
 
 
+const decimalPattern = /^\d+(?:[.,]\d{1,2})?$/;
+
 const advancedPersonalisationSchema = z.object({
     mainGoal: z.enum([
         "money",
@@ -42,18 +44,37 @@ const advancedPersonalisationSchema = z.object({
         "satisfaction",
         "balanced",
     ]),
+
     currency: z.custom<AdvancedPersonalisationFormValues["currency"]>(
-        (value) => typeof value === "string"
+        (value) => typeof value === "string" && value.length > 0
     ),
-    minimumHourlyEarnings: z.string().refine((value) => {
-        const normalised = value.trim().replace(",", ".");
 
-        if (!normalised) return true;
+    minimumHourlyEarnings: z.string()
+        .trim()
+        .superRefine((value, ctx) => {
+            if (!value) {
+                ctx.addIssue({
+                    code: "custom",
+                    message: "Please enter your minimum acceptable hourly earnings.",
+                });
+                return;
+            }
 
-        const amount = Number(normalised);
+            if (!decimalPattern.test(value)) {
+                ctx.addIssue({
+                    code: "custom",
+                    message: "Please enter a valid amount.",
+                });
+                return;
+            }
 
-        return Number.isFinite(amount) && amount > 0;
-    }, "Enter an amount greater than zero or leave it empty."),
+            if (Number(value.replace(",", ".")) <= 0) {
+                ctx.addIssue({
+                    code: "custom",
+                    message: "The amount must be greater than zero.",
+                });
+            }
+        }),
 });
 
 
@@ -142,18 +163,16 @@ export default function AdvancedPersonalisation({
 
 
     const onSubmit = (values: AdvancedPersonalisationFormValues) => {
-        const target = values.minimumHourlyEarnings.trim();
+    const target = values.minimumHourlyEarnings.trim();
 
-        const preferences: AdvancedEvaluationPreferences = {
-            mainGoal: values.mainGoal,
-            currency: values.currency,
-            minimumHourlyEarnings: target
-                ? Number(target.replace(",", "."))
-                : null,
-            weights: calculateAdvancedEvaluationWeights(values.mainGoal),
-        };
+    const preferences: AdvancedEvaluationPreferences = {
+        mainGoal: values.mainGoal,
+        currency: values.currency,
+        minimumHourlyEarnings: Number(target.replace(",", ".")),
+        weights: calculateAdvancedEvaluationWeights(values.mainGoal),
+    };
 
-        onContinue(preferences);
+    onContinue(preferences);
     };
 
 

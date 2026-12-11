@@ -59,6 +59,7 @@ describe("validateAdvancedNonNegativeNumber", () => {
 });
 
 
+
 // ============================================
 // NUMERIC ANSWER RESOLUTION
 // ============================================
@@ -73,28 +74,16 @@ describe("resolveAdvancedNumericAnswer", () => {
         expect(resolveAdvancedNumericAnswer(0)).toBe(0);
     });
 
-    it("treats N/A as zero", () => {
-        expect(
-            resolveAdvancedNumericAnswer("notApplicable")
-        ).toBe(0);
-    });
-
-    it("returns null for unknown values", () => {
-        expect(
-            resolveAdvancedNumericAnswer("unknown")
-        ).toBeNull();
-    });
-
-    it("returns null for unanswered values", () => {
-        expect(
-            resolveAdvancedNumericAnswer(null)
-        ).toBeNull();
-    });
-
     it("rejects negative values", () => {
-        expect(() =>
-            resolveAdvancedNumericAnswer(-10)
-        ).toThrow();
+        expect(() => resolveAdvancedNumericAnswer(-10)).toThrow();
+    });
+
+    it("rejects NaN", () => {
+        expect(() => resolveAdvancedNumericAnswer(NaN)).toThrow();
+    });
+
+    it("rejects Infinity", () => {
+        expect(() => resolveAdvancedNumericAnswer(Infinity)).toThrow();
     });
 });
 
@@ -106,62 +95,27 @@ describe("resolveAdvancedNumericAnswer", () => {
 describe("sumAdvancedNumericAnswers", () => {
 
     it("calculates the sum of numeric values", () => {
-        expect(
-            sumAdvancedNumericAnswers([100, 50, 25])
-        ).toBe(175);
+        expect(sumAdvancedNumericAnswers([100, 50, 25])).toBe(175);
     });
 
     it("includes zero values", () => {
-        expect(
-            sumAdvancedNumericAnswers([100, 0, 50])
-        ).toBe(150);
-    });
-
-    it("treats N/A as zero", () => {
-        expect(
-            sumAdvancedNumericAnswers([
-                100,
-                "notApplicable",
-                50,
-            ])
-        ).toBe(150);
-    });
-
-    it("returns null when an answer is unknown", () => {
-        expect(
-            sumAdvancedNumericAnswers([
-                100,
-                "unknown",
-                50,
-            ])
-        ).toBeNull();
-    });
-
-    it("returns null when an answer is unanswered", () => {
-        expect(
-            sumAdvancedNumericAnswers([
-                100,
-                null,
-                50,
-            ])
-        ).toBeNull();
+        expect(sumAdvancedNumericAnswers([100, 0, 50])).toBe(150);
     });
 
     it("returns zero for an empty array", () => {
-        expect(
-            sumAdvancedNumericAnswers([])
-        ).toBe(0);
+        expect(sumAdvancedNumericAnswers([])).toBe(0);
     });
 
-    it("rejects invalid numbers even after an unknown answer", () => {
-        expect(() =>
-            sumAdvancedNumericAnswers([
-                "unknown",
-                -10,
-            ])
-        ).toThrow();
+    it("rejects negative values", () => {
+        expect(() => sumAdvancedNumericAnswers([100, -10])).toThrow();
+    });
+
+    it("rejects invalid numbers", () => {
+        expect(() => sumAdvancedNumericAnswers([100, NaN])).toThrow();
     });
 });
+
+
 
 
 // ============================================
@@ -178,139 +132,64 @@ describe("calculateAdvancedIncome", () => {
     };
 
     it("calculates total income correctly", () => {
-        expect(
-            calculateAdvancedIncome(baseInput)
-        ).toBe(2150);
+        expect(calculateAdvancedIncome(baseInput)).toBe(2150);
     });
 
     it("includes custom income entries", () => {
-        expect(
-            calculateAdvancedIncome({
-                ...baseInput,
-                customIncome: [
-                    {
-                        id: "1",
-                        name: "Travel allowance",
-                        amount: 50,
-                    },
-                    {
-                        id: "2",
-                        name: "Extra payment",
-                        amount: 100,
-                    },
-                ],
-            })
-        ).toBe(2300);
+        expect(calculateAdvancedIncome({
+            ...baseInput,
+            customIncome: [
+                { id: "1", name: "Travel allowance", amount: 50 },
+                { id: "2", name: "Extra payment", amount: 100 },
+            ],
+        })).toBe(2300);
     });
 
     it("accepts zero base salary", () => {
-        expect(
-            calculateAdvancedIncome({
-                ...baseInput,
-                baseSalaryAfterTax: 0,
-            })
-        ).toBe(150);
+        expect(calculateAdvancedIncome({
+            ...baseInput,
+            baseSalaryAfterTax: 0,
+        })).toBe(150);
     });
 
     it("accepts zero optional values", () => {
-        expect(
-            calculateAdvancedIncome({
-                ...baseInput,
-                bonuses: 0,
-                tipsAndCommissions: 0,
-            })
-        ).toBe(2000);
+        expect(calculateAdvancedIncome({
+            ...baseInput,
+            bonuses: 0,
+            tipsAndCommissions: 0,
+        })).toBe(2000);
     });
 
-    it("treats N/A as zero", () => {
-        expect(
-            calculateAdvancedIncome({
-                ...baseInput,
-                bonuses: "notApplicable",
-                tipsAndCommissions: "notApplicable",
-            })
-        ).toBe(2000);
-    });
-
-    it("returns null when bonuses are unknown", () => {
-        expect(
-            calculateAdvancedIncome({
-                ...baseInput,
-                bonuses: "unknown",
-            })
-        ).toBeNull();
-    });
-
-    it("returns null when an optional field is unanswered", () => {
-        expect(
-            calculateAdvancedIncome({
-                ...baseInput,
-                bonuses: null,
-            })
-        ).toBeNull();
-    });
-
-    it("returns null when custom income is unknown", () => {
-        expect(
-            calculateAdvancedIncome({
-                ...baseInput,
-                customIncome: [
-                    {
-                        id: "1",
-                        name: "Additional payment",
-                        amount: "unknown",
-                    },
-                ],
-            })
-        ).toBeNull();
-    });
-
-    it("returns null when custom income is unanswered", () => {
-        expect(
-            calculateAdvancedIncome({
-                ...baseInput,
-                customIncome: [
-                    {
-                        id: "1",
-                        name: "Additional payment",
-                        amount: null,
-                    },
-                ],
-            })
-        ).toBeNull();
+    it("calculates income when all optional values are zero", () => {
+        expect(calculateAdvancedIncome({
+            ...baseInput,
+            bonuses: 0,
+            tipsAndCommissions: 0,
+            customIncome: [],
+        })).toBe(2000);
     });
 
     it("rejects negative base salary", () => {
-        expect(() =>
-            calculateAdvancedIncome({
-                ...baseInput,
-                baseSalaryAfterTax: -100,
-            })
-        ).toThrow();
+        expect(() => calculateAdvancedIncome({
+            ...baseInput,
+            baseSalaryAfterTax: -100,
+        })).toThrow();
     });
 
     it("rejects negative additional income", () => {
-        expect(() =>
-            calculateAdvancedIncome({
-                ...baseInput,
-                bonuses: -100,
-            })
-        ).toThrow();
+        expect(() => calculateAdvancedIncome({
+            ...baseInput,
+            bonuses: -100,
+        })).toThrow();
     });
 
     it("rejects negative custom income", () => {
-        expect(() =>
-            calculateAdvancedIncome({
-                ...baseInput,
-                customIncome: [
-                    {
-                        id: "1",
-                        name: "Extra payment",
-                        amount: -50,
-                    },
-                ],
-            })
-        ).toThrow();
+        expect(() => calculateAdvancedIncome({
+            ...baseInput,
+            customIncome: [
+                { id: "1", name: "Extra payment", amount: -50 },
+            ],
+        })).toThrow();
     });
 });
 
@@ -330,123 +209,53 @@ describe("calculateAdvancedExpenses", () => {
     };
 
     it("calculates total expenses correctly", () => {
-        expect(
-            calculateAdvancedExpenses(baseInput)
-        ).toBe(200);
+        expect(calculateAdvancedExpenses(baseInput)).toBe(200);
     });
 
     it("includes custom expense entries", () => {
-        expect(
-            calculateAdvancedExpenses({
-                ...baseInput,
-                customExpenses: [
-                    {
-                        id: "1",
-                        name: "Parking",
-                        amount: 40,
-                    },
-                    {
-                        id: "2",
-                        name: "Professional insurance",
-                        amount: 30,
-                    },
-                ],
-            })
-        ).toBe(270);
+        expect(calculateAdvancedExpenses({
+            ...baseInput,
+            customExpenses: [
+                { id: "1", name: "Parking", amount: 40 },
+                { id: "2", name: "Professional insurance", amount: 30 },
+            ],
+        })).toBe(270);
     });
 
     it("accepts zero expenses", () => {
-        expect(
-            calculateAdvancedExpenses({
-                transport: 0,
-                meals: 0,
-                uniformAndEquipment: 0,
-                trainingAndCertifications: 0,
-                customExpenses: [],
-            })
-        ).toBe(0);
+        expect(calculateAdvancedExpenses({
+            transport: 0,
+            meals: 0,
+            uniformAndEquipment: 0,
+            trainingAndCertifications: 0,
+            customExpenses: [],
+        })).toBe(0);
     });
 
-    it("treats N/A as zero", () => {
-        expect(
-            calculateAdvancedExpenses({
-                ...baseInput,
-                transport: "notApplicable",
-                uniformAndEquipment: "notApplicable",
-            })
-        ).toBe(80);
-    });
-
-    it("returns null when an expense is unknown", () => {
-        expect(
-            calculateAdvancedExpenses({
-                ...baseInput,
-                transport: "unknown",
-            })
-        ).toBeNull();
-    });
-
-    it("returns null when an expense is unanswered", () => {
-        expect(
-            calculateAdvancedExpenses({
-                ...baseInput,
-                meals: null,
-            })
-        ).toBeNull();
-    });
-
-    it("returns null when a custom expense is unknown", () => {
-        expect(
-            calculateAdvancedExpenses({
-                ...baseInput,
-                customExpenses: [
-                    {
-                        id: "1",
-                        name: "Parking",
-                        amount: "unknown",
-                    },
-                ],
-            })
-        ).toBeNull();
-    });
-
-    it("returns null when a custom expense is unanswered", () => {
-        expect(
-            calculateAdvancedExpenses({
-                ...baseInput,
-                customExpenses: [
-                    {
-                        id: "1",
-                        name: "Parking",
-                        amount: null,
-                    },
-                ],
-            })
-        ).toBeNull();
+    it("calculates expenses when all optional values are zero", () => {
+        expect(calculateAdvancedExpenses({
+            transport: 0,
+            meals: 0,
+            uniformAndEquipment: 0,
+            trainingAndCertifications: 0,
+            customExpenses: [],
+        })).toBe(0);
     });
 
     it("rejects negative expenses", () => {
-        expect(() =>
-            calculateAdvancedExpenses({
-                ...baseInput,
-                transport: -50,
-            })
-        ).toThrow();
+        expect(() => calculateAdvancedExpenses({
+            ...baseInput,
+            transport: -50,
+        })).toThrow();
     });
 
     it("rejects negative custom expenses", () => {
-        expect(() =>
-            calculateAdvancedExpenses({
-                ...baseInput,
-                customExpenses: [
-                    {
-                        id: "1",
-                        name: "Parking",
-                        amount: -20,
-                    },
-                ],
-            })
-        ).toThrow();
+        expect(() => calculateAdvancedExpenses({
+            ...baseInput,
+            customExpenses: [
+                { id: "1", name: "Parking", amount: -20 },
+            ],
+        })).toThrow();
     });
 });
 
@@ -467,156 +276,82 @@ describe("calculateAdvancedCommittedHours", () => {
     };
 
     it("calculates total committed hours correctly", () => {
-        expect(
-            calculateAdvancedCommittedHours(baseInput)
-        ).toBe(200);
+        expect(calculateAdvancedCommittedHours(baseInput)).toBe(200);
     });
 
     it("includes custom time entries", () => {
-        expect(
-            calculateAdvancedCommittedHours({
-                ...baseInput,
-                customTime: [
-                    {
-                        id: "1",
-                        name: "Extra preparation",
-                        hours: 3,
-                    },
-                    {
-                        id: "2",
-                        name: "Additional meetings",
-                        hours: 2,
-                    },
-                ],
-            })
-        ).toBe(205);
+        expect(calculateAdvancedCommittedHours({
+            ...baseInput,
+            customTime: [
+                { id: "1", name: "Extra preparation", hours: 3 },
+                { id: "2", name: "Additional meetings", hours: 2 },
+            ],
+        })).toBe(205);
     });
 
-    it("accepts zero paid working hours", () => {
-        expect(
-            calculateAdvancedCommittedHours({
-                ...baseInput,
-                paidWorkingHours: 0,
-            })
-        ).toBe(40);
+    it("accepts zero paid working hours when other time exists", () => {
+        expect(calculateAdvancedCommittedHours({
+            ...baseInput,
+            paidWorkingHours: 0,
+        })).toBe(40);
     });
 
     it("accepts zero additional time", () => {
-        expect(
-            calculateAdvancedCommittedHours({
-                ...baseInput,
-                unpaidOvertime: 0,
-                commuting: 0,
-                homePreparation: 0,
-                trainingOutsideWork: 0,
-            })
-        ).toBe(160);
+        expect(calculateAdvancedCommittedHours({
+            ...baseInput,
+            unpaidOvertime: 0,
+            commuting: 0,
+            homePreparation: 0,
+            trainingOutsideWork: 0,
+        })).toBe(160);
     });
 
-    it("treats N/A as zero", () => {
-        expect(
-            calculateAdvancedCommittedHours({
-                ...baseInput,
-                commuting: "notApplicable",
-                trainingOutsideWork: "notApplicable",
-            })
-        ).toBe(175);
-    });
-
-    it("returns null when time is unknown", () => {
-        expect(
-            calculateAdvancedCommittedHours({
-                ...baseInput,
-                commuting: "unknown",
-            })
-        ).toBeNull();
-    });
-
-    it("returns null when time is unanswered", () => {
-        expect(
-            calculateAdvancedCommittedHours({
-                ...baseInput,
-                unpaidOvertime: null,
-            })
-        ).toBeNull();
-    });
-
-    it("returns null when custom time is unknown", () => {
-        expect(
-            calculateAdvancedCommittedHours({
-                ...baseInput,
-                customTime: [
-                    {
-                        id: "1",
-                        name: "Extra preparation",
-                        hours: "unknown",
-                    },
-                ],
-            })
-        ).toBeNull();
-    });
-
-    it("returns null when custom time is unanswered", () => {
-        expect(
-            calculateAdvancedCommittedHours({
-                ...baseInput,
-                customTime: [
-                    {
-                        id: "1",
-                        name: "Extra preparation",
-                        hours: null,
-                    },
-                ],
-            })
-        ).toBeNull();
+    it("calculates hours when all optional time values are zero", () => {
+        expect(calculateAdvancedCommittedHours({
+            paidWorkingHours: 160,
+            unpaidOvertime: 0,
+            commuting: 0,
+            homePreparation: 0,
+            trainingOutsideWork: 0,
+            customTime: [],
+        })).toBe(160);
     });
 
     it("rejects negative paid working hours", () => {
-        expect(() =>
-            calculateAdvancedCommittedHours({
-                ...baseInput,
-                paidWorkingHours: -10,
-            })
-        ).toThrow();
+        expect(() => calculateAdvancedCommittedHours({
+            ...baseInput,
+            paidWorkingHours: -10,
+        })).toThrow();
     });
 
     it("rejects negative additional time", () => {
-        expect(() =>
-            calculateAdvancedCommittedHours({
-                ...baseInput,
-                commuting: -5,
-            })
-        ).toThrow();
+        expect(() => calculateAdvancedCommittedHours({
+            ...baseInput,
+            commuting: -5,
+        })).toThrow();
     });
 
     it("rejects negative custom time", () => {
-        expect(() =>
-            calculateAdvancedCommittedHours({
-                ...baseInput,
-                customTime: [
-                    {
-                        id: "1",
-                        name: "Extra preparation",
-                        hours: -2,
-                    },
-                ],
-            })
-        ).toThrow();
+        expect(() => calculateAdvancedCommittedHours({
+            ...baseInput,
+            customTime: [
+                { id: "1", name: "Extra preparation", hours: -2 },
+            ],
+        })).toThrow();
     });
 
-    it("returns zero when all time values are zero", () => {
-        expect(
-            calculateAdvancedCommittedHours({
-                paidWorkingHours: 0,
-                unpaidOvertime: 0,
-                commuting: 0,
-                homePreparation: 0,
-                trainingOutsideWork: 0,
-                customTime: [],
-            })
-        ).toBe(0);
+    it("rejects zero total committed hours", () => {
+        expect(() => calculateAdvancedCommittedHours({
+            paidWorkingHours: 0,
+            unpaidOvertime: 0,
+            commuting: 0,
+            homePreparation: 0,
+            trainingOutsideWork: 0,
+            customTime: [],
+        })).toThrow("Total committed hours must be greater than zero.");
     });
 });
+
 
 
 // ============================================
@@ -714,80 +449,24 @@ describe("calculateAdvancedFinancialAreaResult", () => {
         expect(result.financialRequirementMet).toBe(false);
     });
 
-    it("calculates hourly earnings without a financial target", () => {
-        const result = calculateAdvancedFinancialAreaResult(
-            baseInput,
-            null
-        );
-
-        expect(result.effectiveHourlyEarnings).toBe(9.75);
-        expect(result.financialScore).toBeNull();
-        expect(result.financialRequirementMet).toBeNull();
-    });
-
-    it("returns null income when an income value is unknown", () => {
+    it("calculates the financial result when optional values are zero", () => {
         const result = calculateAdvancedFinancialAreaResult(
             {
                 ...baseInput,
                 income: {
                     ...baseInput.income,
-                    bonuses: "unknown",
+                    bonuses: 0,
+                    tipsAndCommissions: 0,
                 },
-            },
-            12
-        );
-
-        expect(result.totalIncomeAfterTax).toBeNull();
-        expect(result.totalJobExpenses).toBe(200);
-        expect(result.totalCommittedHours).toBe(200);
-        expect(result.netEarningsAfterJobExpenses).toBeNull();
-        expect(result.effectiveHourlyEarnings).toBeNull();
-    });
-
-    it("returns null net earnings when expenses are unknown", () => {
-        const result = calculateAdvancedFinancialAreaResult(
-            {
-                ...baseInput,
                 expenses: {
-                    ...baseInput.expenses,
-                    transport: "unknown",
+                    transport: 0,
+                    meals: 0,
+                    uniformAndEquipment: 0,
+                    trainingAndCertifications: 0,
+                    customExpenses: [],
                 },
-            },
-            12
-        );
-
-        expect(result.totalIncomeAfterTax).toBe(2150);
-        expect(result.totalJobExpenses).toBeNull();
-        expect(result.netEarningsAfterJobExpenses).toBeNull();
-        expect(result.effectiveHourlyEarnings).toBeNull();
-    });
-
-    it("preserves financial totals when time is unknown", () => {
-        const result = calculateAdvancedFinancialAreaResult(
-            {
-                ...baseInput,
                 time: {
-                    ...baseInput.time,
-                    commuting: "unknown",
-                },
-            },
-            12
-        );
-
-        expect(result.totalIncomeAfterTax).toBe(2150);
-        expect(result.totalJobExpenses).toBe(200);
-        expect(result.totalCommittedHours).toBeNull();
-        expect(result.netEarningsAfterJobExpenses).toBe(1950);
-        expect(result.effectiveHourlyEarnings).toBeNull();
-        expect(result.financialScore).toBeNull();
-    });
-
-    it("does not calculate hourly earnings when total hours are zero", () => {
-        const result = calculateAdvancedFinancialAreaResult(
-            {
-                ...baseInput,
-                time: {
-                    paidWorkingHours: 0,
+                    paidWorkingHours: 160,
                     unpaidOvertime: 0,
                     commuting: 0,
                     homePreparation: 0,
@@ -795,20 +474,21 @@ describe("calculateAdvancedFinancialAreaResult", () => {
                     customTime: [],
                 },
             },
-            12
+            10
         );
 
-        expect(result.totalCommittedHours).toBe(0);
-        expect(result.netEarningsAfterJobExpenses).toBe(1950);
-        expect(result.effectiveHourlyEarnings).toBeNull();
-        expect(result.financialScore).toBeNull();
-        expect(result.financialRequirementMet).toBeNull();
+        expect(result.totalIncomeAfterTax).toBe(2000);
+        expect(result.totalJobExpenses).toBe(0);
+        expect(result.totalCommittedHours).toBe(160);
+        expect(result.effectiveHourlyEarnings).toBe(12.5);
+        expect(result.financialScore).toBe(62.5);
+        expect(result.financialRequirementMet).toBe(true);
     });
 
-    it("rejects a zero financial target", () => {
+    it("rejects zero financial target", () => {
         expect(() =>
             calculateAdvancedFinancialAreaResult(baseInput, 0)
-        ).toThrow();
+        ).toThrow("Minimum hourly earnings must be greater than zero.");
     });
 
     it("rejects a negative financial target", () => {
@@ -823,7 +503,26 @@ describe("calculateAdvancedFinancialAreaResult", () => {
         ).toThrow();
     });
 
+    it("rejects zero total committed hours", () => {
+        expect(() =>
+            calculateAdvancedFinancialAreaResult(
+                {
+                    ...baseInput,
+                    time: {
+                        paidWorkingHours: 0,
+                        unpaidOvertime: 0,
+                        commuting: 0,
+                        homePreparation: 0,
+                        trainingOutsideWork: 0,
+                        customTime: [],
+                    },
+                },
+                12
+            )
+        ).toThrow("Total committed hours must be greater than zero.");
+    });
 });
+
 
 
 
@@ -855,71 +554,67 @@ describe("calculateAdvancedCareerAreaResult", () => {
             skillDevelopment: 1,
         });
 
+        expect(result.score).toBeCloseTo(62.5);
         expect(result.scoredCriteria).toBe(4);
     });
 
     it("scores academic credits Yes as 100", () => {
         const result = calculateAdvancedCareerAreaResult({
-            ...baseInput,
-            skillDevelopment: "unknown",
-            networking: "unknown",
+            skillDevelopment: 5,
+            networking: null,
             academicCredits: "yes",
-            curriculumRelevance: "unknown",
+            curriculumRelevance: null,
         });
 
         expect(result.score).toBe(100);
-        expect(result.scoredCriteria).toBe(1);
+        expect(result.scoredCriteria).toBe(2);
     });
 
     it("scores academic credits No as zero", () => {
         const result = calculateAdvancedCareerAreaResult({
-            ...baseInput,
-            skillDevelopment: "unknown",
-            networking: "unknown",
+            skillDevelopment: 5,
+            networking: null,
             academicCredits: "no",
-            curriculumRelevance: "unknown",
+            curriculumRelevance: null,
         });
 
-        expect(result.score).toBe(0);
-        expect(result.scoredCriteria).toBe(1);
+        expect(result.score).toBe(50);
+        expect(result.scoredCriteria).toBe(2);
     });
 
-    it("excludes N/A answers", () => {
-        const result = calculateAdvancedCareerAreaResult({
-            ...baseInput,
-            skillDevelopment: "notApplicable",
-            networking: 4,
-        });
-
-        expect(result.scoredCriteria).toBe(3);
-    });
-
-    it("excludes Unknown answers", () => {
-        const result = calculateAdvancedCareerAreaResult({
-            ...baseInput,
-            skillDevelopment: "unknown",
-            networking: 4,
-        });
-
-        expect(result.scoredCriteria).toBe(3);
-    });
-
-    it("excludes unanswered criteria", () => {
+    it("excludes unanswered criteria from the average", () => {
         const result = calculateAdvancedCareerAreaResult({
             ...baseInput,
             skillDevelopment: null,
             networking: 4,
+            curriculumRelevance: null,
         });
 
-        expect(result.scoredCriteria).toBe(3);
+        // Networking = 75, Academic credits = 100.
+        expect(result.score).toBe(87.5);
+        expect(result.scoredCriteria).toBe(2);
     });
 
-    it("returns null when no applicable answers exist", () => {
+    it("returns no score when only one criterion is answered", () => {
+        const result = calculateAdvancedCareerAreaResult({
+            skillDevelopment: 5,
+            networking: null,
+            academicCredits: null,
+            curriculumRelevance: null,
+        });
+
+        expect(result).toEqual({
+            score: null,
+            scoredCriteria: 1,
+        });
+    });
+
+    it("returns no score when no criteria are answered", () => {
         const result = calculateAdvancedCareerAreaResult({
             skillDevelopment: null,
-            networking: "unknown",
-            academicCredits: "notApplicable",
-            curriculumRelevance: "notApplicable",
+            networking: null,
+            academicCredits: null,
+            curriculumRelevance: null,
         });
 
         expect(result).toEqual({
@@ -962,35 +657,7 @@ describe("calculateAdvancedSatisfactionAreaResult", () => {
         });
     });
 
-    it("excludes N/A answers", () => {
-        const result =
-            calculateAdvancedSatisfactionAreaResult({
-                ...baseInput,
-                colleagues: "notApplicable",
-                management: 4,
-            });
-
-        expect(result).toEqual({
-            score: 50,
-            scoredCriteria: 3,
-        });
-    });
-
-    it("excludes Unknown answers", () => {
-        const result =
-            calculateAdvancedSatisfactionAreaResult({
-                ...baseInput,
-                colleagues: "unknown",
-                management: "unknown",
-            });
-
-        expect(result).toEqual({
-            score: 37.5,
-            scoredCriteria: 2,
-        });
-    });
-
-    it("excludes unanswered criteria", () => {
+    it("excludes unanswered criteria from the average", () => {
         const result =
             calculateAdvancedSatisfactionAreaResult({
                 ...baseInput,
@@ -1004,12 +671,27 @@ describe("calculateAdvancedSatisfactionAreaResult", () => {
         });
     });
 
-    it("returns null when no applicable answers exist", () => {
+    it("returns no score when only one criterion is answered", () => {
+        const result =
+            calculateAdvancedSatisfactionAreaResult({
+                colleagues: 5,
+                management: null,
+                workLifeBalance: null,
+                stressManageability: null,
+            });
+
+        expect(result).toEqual({
+            score: null,
+            scoredCriteria: 1,
+        });
+    });
+
+    it("returns no score when no criteria are answered", () => {
         const result =
             calculateAdvancedSatisfactionAreaResult({
                 colleagues: null,
-                management: "unknown",
-                workLifeBalance: "unknown",
+                management: null,
+                workLifeBalance: null,
                 stressManageability: null,
             });
 
@@ -1250,23 +932,6 @@ describe("calculateAdvancedOverallScore", () => {
         ).toBe(100);
     });
 
-    it("returns null when Financial score is unavailable", () => {
-        const results = {
-            ...baseAreaResults,
-            financial: {
-                ...baseAreaResults.financial,
-                financialScore: null,
-            },
-        };
-
-        expect(
-            calculateAdvancedOverallScore(
-                results,
-                moneyWeights
-            )
-        ).toBeNull();
-    });
-
     it("returns null when Career score is unavailable", () => {
         const results = {
             ...baseAreaResults,
@@ -1453,15 +1118,15 @@ describe("calculateAdvancedEvaluationVerdict", () => {
         ).toBe("worthIt");
     });
 
-    it("does not override the verdict when the financial requirement is unknown", () => {
-        expect(
-            calculateAdvancedEvaluationVerdict(
-                75,
-                null,
-                "money"
-            )
-        ).toBe("worthIt");
-    });
+    it("returns null when the score is unavailable and the financial requirement is met", () => {
+    expect(
+        calculateAdvancedEvaluationVerdict(
+            null,
+            true,
+            "balanced"
+        )
+    ).toBeNull();
+});
 
     it("returns notWorthIt when the financial requirement fails even if the overall score is unavailable", () => {
         expect(
@@ -1480,7 +1145,7 @@ describe("calculateAdvancedEvaluationVerdict", () => {
         expect(
             calculateAdvancedEvaluationVerdict(
                 null,
-                null,
+                true,
                 "balanced"
             )
         ).toBeNull();
@@ -1829,6 +1494,7 @@ describe("prepareAdvancedAdditionalFactorsSummary", () => {
 // COMPLETE ADVANCED EVALUATION
 // ============================================
 
+
 describe("calculateAdvancedEvaluationResult", () => {
 
     function createBaseInput(): AdvancedEvaluationInput {
@@ -1973,59 +1639,42 @@ describe("calculateAdvancedEvaluationResult", () => {
     });
 
 
-    it("returns no overall score when the financial target is missing", () => {
-
-        const input = createBaseInput();
-
-        input.personalisation.minimumHourlyEarnings = null;
-
-        const result = calculateAdvancedEvaluationResult(input);
-
-        expect(result.areaResults.financial.effectiveHourlyEarnings)
-            .toBe(20);
-
-        expect(result.areaResults.financial.financialScore)
-            .toBeNull();
-
-        expect(result.overallScore).toBeNull();
-        expect(result.verdict).toBeNull();
-    });
-
-
-    it("preserves available results when financial information is incomplete", () => {
-
-        const input = createBaseInput();
-
-        input.financial.expenses.transport = "unknown";
-
-        const result = calculateAdvancedEvaluationResult(input);
-
-        expect(result.areaResults.financial.totalJobExpenses)
-            .toBeNull();
-
-        expect(result.areaResults.career.score).toBe(100);
-        expect(result.areaResults.satisfaction.score).toBe(100);
-
-        expect(result.overallScore).toBeNull();
-        expect(result.verdict).toBeNull();
-    });
-
-
-    it("returns no overall score when a core area has no applicable answers", () => {
+    it("returns no overall score when Career has fewer than two answered criteria", () => {
 
         const input = createBaseInput();
 
         input.career = {
-            skillDevelopment: "unknown",
-            networking: "unknown",
-            academicCredits: "notApplicable",
-            curriculumRelevance: "notApplicable",
+            skillDevelopment: 5,
+            networking: null,
+            academicCredits: null,
+            curriculumRelevance: null,
         };
 
         const result = calculateAdvancedEvaluationResult(input);
 
         expect(result.areaResults.career.score).toBeNull();
-        expect(result.areaResults.career.scoredCriteria).toBe(0);
+        expect(result.areaResults.career.scoredCriteria).toBe(1);
+
+        expect(result.overallScore).toBeNull();
+        expect(result.verdict).toBeNull();
+    });
+
+
+    it("returns no overall score when Satisfaction has fewer than two answered criteria", () => {
+
+        const input = createBaseInput();
+
+        input.satisfaction = {
+            colleagues: 5,
+            management: null,
+            workLifeBalance: null,
+            stressManageability: null,
+        };
+
+        const result = calculateAdvancedEvaluationResult(input);
+
+        expect(result.areaResults.satisfaction.score).toBeNull();
+        expect(result.areaResults.satisfaction.scoredCriteria).toBe(1);
 
         expect(result.overallScore).toBeNull();
         expect(result.verdict).toBeNull();
@@ -2046,15 +1695,16 @@ describe("calculateAdvancedEvaluationResult", () => {
         input.financial.income.baseSalaryAfterTax = 500;
 
         input.career = {
-            skillDevelopment: "unknown",
-            networking: "unknown",
-            academicCredits: "notApplicable",
-            curriculumRelevance: "notApplicable",
+            skillDevelopment: null,
+            networking: null,
+            academicCredits: null,
+            curriculumRelevance: null,
         };
 
         const result = calculateAdvancedEvaluationResult(input);
 
         expect(result.overallScore).toBeNull();
+
         expect(result.areaResults.financial.financialRequirementMet)
             .toBe(false);
 
@@ -2170,4 +1820,3 @@ describe("calculateAdvancedEvaluationResult", () => {
     });
 
 });
-

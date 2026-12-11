@@ -11,7 +11,6 @@ import AdvancedRatingQuestion, {
 } from "./AdvancedRatingQuestion";
 
 import type {
-    AdvancedRating,
     AdvancedEvaluationFormValues,
 } from "@/types/advancedEvaluation";
 
@@ -32,7 +31,7 @@ export default function SatisfactionSection() {
 
 
     // ========================================
-    // RATING LABELS AND DESCRIPTIONS
+    // RATING LABELS
     // ========================================
 
     function createScale(
@@ -42,28 +41,19 @@ export default function SatisfactionSection() {
         const base = `advanced.satisfaction.questions.${question}.scale`;
 
         return {
-            1: {
-                label: t(`${base}.1.label`),
-                description: t(`${base}.1.description`),
-            },
-            2: {
-                label: t(`${base}.2.label`),
-                description: t(`${base}.2.description`),
-            },
-            3: {
-                label: t(`${base}.3.label`),
-                description: t(`${base}.3.description`),
-            },
-            4: {
-                label: t(`${base}.4.label`),
-                description: t(`${base}.4.description`),
-            },
-            5: {
-                label: t(`${base}.5.label`),
-                description: t(`${base}.5.description`),
-            },
+            1: t(`${base}.1.label`),
+            2: t(`${base}.2.label`),
+            3: t(`${base}.3.label`),
+            4: t(`${base}.4.label`),
+            5: t(`${base}.5.label`),
         };
     }
+
+
+    const notRelevantLabel = t(
+        "advanced.satisfaction.answerStates.notRelevant",
+        { defaultValue: "Not relevant" }
+    );
 
 
     return (
@@ -85,13 +75,10 @@ export default function SatisfactionSection() {
                 render={({ field }) => (
                     <AdvancedRatingQuestion
                         question={t("advanced.satisfaction.questions.colleagues.title")}
-                        helperText={t("advanced.satisfaction.questions.colleagues.helper")}
                         value={field.value}
                         onChange={field.onChange}
                         scale={createScale("colleagues")}
-                        allowNotApplicable
-                        notApplicableLabel={t("advanced.satisfaction.answerStates.notApplicable")}
-                        unknownLabel={t("advanced.satisfaction.answerStates.unknown")}
+                        notRelevantLabel={notRelevantLabel}
                     />
                 )}
             />
@@ -108,13 +95,10 @@ export default function SatisfactionSection() {
                 render={({ field }) => (
                     <AdvancedRatingQuestion
                         question={t("advanced.satisfaction.questions.management.title")}
-                        helperText={t("advanced.satisfaction.questions.management.helper")}
                         value={field.value}
                         onChange={field.onChange}
                         scale={createScale("management")}
-                        allowNotApplicable
-                        notApplicableLabel={t("advanced.satisfaction.answerStates.notApplicable")}
-                        unknownLabel={t("advanced.satisfaction.answerStates.unknown")}
+                        notRelevantLabel={notRelevantLabel}
                     />
                 )}
             />
@@ -131,13 +115,10 @@ export default function SatisfactionSection() {
                 render={({ field }) => (
                     <AdvancedRatingQuestion
                         question={t("advanced.satisfaction.questions.workLifeBalance.title")}
-                        helperText={t("advanced.satisfaction.questions.workLifeBalance.helper")}
                         value={field.value}
                         onChange={field.onChange}
                         scale={createScale("workLifeBalance")}
-                        allowNotApplicable={false}
-                        notApplicableLabel={t("advanced.satisfaction.answerStates.notApplicable")}
-                        unknownLabel={t("advanced.satisfaction.answerStates.unknown")}
+                        notRelevantLabel={notRelevantLabel}
                     />
                 )}
             />
@@ -154,13 +135,10 @@ export default function SatisfactionSection() {
                 render={({ field }) => (
                     <AdvancedRatingQuestion
                         question={t("advanced.satisfaction.questions.stressManageability.title")}
-                        helperText={t("advanced.satisfaction.questions.stressManageability.helper")}
                         value={field.value}
                         onChange={field.onChange}
                         scale={createScale("stressManageability")}
-                        allowNotApplicable={false}
-                        notApplicableLabel={t("advanced.satisfaction.answerStates.notApplicable")}
-                        unknownLabel={t("advanced.satisfaction.answerStates.unknown")}
+                        notRelevantLabel={notRelevantLabel}
                     />
                 )}
             />
@@ -168,3 +146,4 @@ export default function SatisfactionSection() {
         </View>
     );
 }
+

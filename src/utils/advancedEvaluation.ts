@@ -11,7 +11,6 @@ import type {
     AdvancedCareerAreaResult,
     AdvancedRatingAnswer,
     AdvancedYesNoAnswer,
-    AdvancedRating,
     AdvancedSatisfactionInput,
     AdvancedSatisfactionAreaResult,
     AdvancedEvaluationGoal,
@@ -26,6 +25,7 @@ import type {
     AdvancedEvaluationInput,
     AdvancedEvaluationResult,
 } from "@/types/advancedEvaluation";
+
 
 // ============================================
 // VALIDATION HELPERS
@@ -43,35 +43,41 @@ export function validateAdvancedNonNegativeNumber(
 }
 
 
+function validateAdvancedPositiveNumber(
+    value: number,
+    fieldName: string
+): void {
+    validateAdvancedNonNegativeNumber(value, fieldName);
+
+    if (value <= 0) {
+        throw new Error(
+            `${fieldName} must be greater than zero.`
+        );
+    }
+}
+
+
 // ============================================
 // NUMERIC ANSWER RESOLUTION
 // ============================================
+
+// All optional financial values are numbers after validation.
+// Empty optional form fields are converted to zero by the schema.
 
 type AdvancedOptionalNumericAnswer =
     | AdvancedNumericAnswer
     | AdvancedCustomNumericAnswer;
 
 
-
 export function resolveAdvancedNumericAnswer(
     value: AdvancedOptionalNumericAnswer,
     fieldName = "Value"
-): number | null {
+): number {
 
-    switch (value) {
-        case "notApplicable":
-            return 0;
+    validateAdvancedNonNegativeNumber(value, fieldName);
 
-        case "unknown":
-        case null:
-            return null;
-
-        default:
-            validateAdvancedNonNegativeNumber(value, fieldName);
-            return value;
-    }
+    return value;
 }
-
 
 
 // ============================================
@@ -81,36 +87,28 @@ export function resolveAdvancedNumericAnswer(
 export function sumAdvancedNumericAnswers(
     values: readonly AdvancedOptionalNumericAnswer[],
     fieldName = "Value"
-): number | null {
+): number {
 
-    let total = 0;
-    let hasIncompleteValue = false;
+    return values.reduce((total, value) => {
 
-    for (const value of values) {
         const resolvedValue = resolveAdvancedNumericAnswer(
             value,
             fieldName
         );
 
-        if (resolvedValue === null) {
-            hasIncompleteValue = true;
-            continue;
-        }
+        return total + resolvedValue;
 
-        total += resolvedValue;
-    }
-
-    return hasIncompleteValue ? null : total;
+    }, 0);
 }
 
 
- // ============================================
+// ============================================
 // FINANCIAL — INCOME CALCULATION
 // ============================================
 
 export function calculateAdvancedIncome(
     input: AdvancedIncomeInput
-): number | null {
+): number {
 
     // Base salary is mandatory.
     validateAdvancedNonNegativeNumber(
@@ -119,6 +117,7 @@ export function calculateAdvancedIncome(
     );
 
     // Calculate all additional income.
+    // Empty optional values have already become zero.
     const additionalIncome = sumAdvancedNumericAnswers(
         [
             input.bonuses,
@@ -127,11 +126,6 @@ export function calculateAdvancedIncome(
         ],
         "Income"
     );
-
-    // Unknown or unanswered income makes the total unavailable.
-    if (additionalIncome === null) {
-        return null;
-    }
 
     const totalIncome =
         input.baseSalaryAfterTax + additionalIncome;
@@ -145,13 +139,13 @@ export function calculateAdvancedIncome(
 }
 
 
- // ============================================
+// ============================================
 // FINANCIAL — EXPENSES CALCULATION
 // ============================================
 
 export function calculateAdvancedExpenses(
     input: AdvancedExpensesInput
-): number | null {
+): number {
 
     const totalExpenses = sumAdvancedNumericAnswers(
         [
@@ -164,11 +158,6 @@ export function calculateAdvancedExpenses(
         "Expenses"
     );
 
-    // Unknown or unanswered expenses make the total unavailable.
-    if (totalExpenses === null) {
-        return null;
-    }
-
     validateAdvancedNonNegativeNumber(
         totalExpenses,
         "Total expenses"
@@ -178,14 +167,13 @@ export function calculateAdvancedExpenses(
 }
 
 
-
 // ============================================
 // FINANCIAL — TIME CALCULATION
 // ============================================
 
 export function calculateAdvancedCommittedHours(
     input: AdvancedTimeInput
-): number | null {
+): number {
 
     // Paid working hours are required.
     validateAdvancedNonNegativeNumber(
@@ -205,15 +193,11 @@ export function calculateAdvancedCommittedHours(
         "Time"
     );
 
-    // Unknown or unanswered time makes the total unavailable.
-    if (additionalHours === null) {
-        return null;
-    }
-
     const totalCommittedHours =
         input.paidWorkingHours + additionalHours;
 
-    validateAdvancedNonNegativeNumber(
+    // A valid evaluation must contain some committed working time.
+    validateAdvancedPositiveNumber(
         totalCommittedHours,
         "Total committed hours"
     );
@@ -222,27 +206,20 @@ export function calculateAdvancedCommittedHours(
 }
 
 
- // ============================================
+// ============================================
 // FINANCIAL — COMPLETE AREA CALCULATION
 // ============================================
 
 export function calculateAdvancedFinancialAreaResult(
     input: AdvancedFinancialInput,
-    minimumHourlyEarnings: number | null
+    minimumHourlyEarnings: number
 ): AdvancedFinancialAreaResult {
 
-    // Validate the minimum hourly target.
-    if (
-        minimumHourlyEarnings !== null &&
-        (
-            !Number.isFinite(minimumHourlyEarnings) ||
-            minimumHourlyEarnings <= 0
-        )
-    ) {
-        throw new Error(
-            "Minimum hourly earnings must be greater than zero."
-        );
-    }
+    // The minimum hourly target is mandatory.
+    validateAdvancedPositiveNumber(
+        minimumHourlyEarnings,
+        "Minimum hourly earnings"
+    );
 
     // Calculate the three financial groups independently.
     const totalIncomeAfterTax = calculateAdvancedIncome(
@@ -257,45 +234,27 @@ export function calculateAdvancedFinancialAreaResult(
         input.time
     );
 
-    // Calculate net earnings only when income and expenses
-    // are both available.
+    // Calculate net earnings.
     const netEarningsAfterJobExpenses =
-        totalIncomeAfterTax !== null &&
-        totalJobExpenses !== null
-            ? totalIncomeAfterTax - totalJobExpenses
-            : null;
+        totalIncomeAfterTax - totalJobExpenses;
 
-    // Calculate effective hourly earnings only when:
-    // - Net earnings are available.
-    // - Committed hours are available.
-    // - Total committed hours are greater than zero.
+    // Total committed hours are guaranteed to be greater than zero.
     const effectiveHourlyEarnings =
-        netEarningsAfterJobExpenses !== null &&
-        totalCommittedHours !== null &&
-        totalCommittedHours > 0
-            ? netEarningsAfterJobExpenses / totalCommittedHours
-            : null;
+        netEarningsAfterJobExpenses / totalCommittedHours;
 
     // Check whether the financial requirement is met.
     const financialRequirementMet =
-        minimumHourlyEarnings !== null &&
-        effectiveHourlyEarnings !== null
-            ? effectiveHourlyEarnings >= minimumHourlyEarnings
-            : null;
+        effectiveHourlyEarnings >= minimumHourlyEarnings;
 
     // Calculate the financial score.
-    // Reuse the Quick Evaluation scoring formula.
-    const financialScore =
-        minimumHourlyEarnings === null ||
-        effectiveHourlyEarnings === null
-            ? null
-            : Math.min(
-                100,
-                Math.max(
-                    0,
-                    (effectiveHourlyEarnings / minimumHourlyEarnings) * 50
-                )
-            );
+    // Target = 50 points; twice the target = 100 points.
+    const financialScore = Math.min(
+        100,
+        Math.max(
+            0,
+            (effectiveHourlyEarnings / minimumHourlyEarnings) * 50
+        )
+    );
 
     return {
         totalIncomeAfterTax,
@@ -309,7 +268,7 @@ export function calculateAdvancedFinancialAreaResult(
 }
 
 
- // ============================================
+// ============================================
 // CAREER — SCORING HELPERS
 // ============================================
 
@@ -318,8 +277,7 @@ function calculateAdvancedCriterionScore(
 ): number | null {
 
     switch (answer) {
-        case "notApplicable":
-        case "unknown":
+
         case null:
             return null;
 
@@ -360,11 +318,11 @@ export function calculateAdvancedCareerAreaResult(
         (score): score is number => score !== null
     );
 
-    // No applicable answers means no Career score.
-    if (scores.length === 0) {
+    // At least two applicable answers are required.
+    if (scores.length < 2) {
         return {
             score: null,
-            scoredCriteria: 0,
+            scoredCriteria: scores.length,
         };
     }
 
@@ -396,11 +354,11 @@ export function calculateAdvancedSatisfactionAreaResult(
         (score): score is number => score !== null
     );
 
-    // No applicable answers means no Satisfaction score.
-    if (scores.length === 0) {
+    // At least two applicable answers are required.
+    if (scores.length < 2) {
         return {
             score: null,
-            scoredCriteria: 0,
+            scoredCriteria: scores.length,
         };
     }
 
@@ -415,7 +373,7 @@ export function calculateAdvancedSatisfactionAreaResult(
 }
 
 
- // ============================================
+// ============================================
 // ADVANCED EVALUATION — WEIGHT PRESETS
 // ============================================
 
@@ -510,7 +468,7 @@ export function calculateAdvancedEvaluationWeights(
 }
 
 
- // ============================================
+// ============================================
 // OVERALL SCORE CALCULATION
 // ============================================
 
@@ -545,37 +503,48 @@ export function calculateAdvancedOverallScore(
         throw new Error("Evaluation weights must total 100%.");
     }
 
-    // Collect the three area scores.
-    const scores = [
-        areaResults.financial.financialScore,
-        areaResults.career.score,
-        areaResults.satisfaction.score,
-    ];
+    const financialScore =
+        areaResults.financial.financialScore;
 
-    // Every positively weighted area needs a valid score.
-    if (scores.some((score) => score === null)) {
+    const careerScore =
+        areaResults.career.score;
+
+    const satisfactionScore =
+        areaResults.satisfaction.score;
+
+    // Every area needs a valid score.
+    if (
+        careerScore === null ||
+        satisfactionScore === null
+    ) {
         return null;
     }
 
     // Validate available scores.
-    scores.forEach((score) => {
-        validateAdvancedNonNegativeNumber(score!, "Area score");
+    const scores = [
+        financialScore,
+        careerScore,
+        satisfactionScore,
+    ];
 
-        if (score! > 100) {
+    scores.forEach((score) => {
+        validateAdvancedNonNegativeNumber(score, "Area score");
+
+        if (score > 100) {
             throw new Error("Area scores cannot exceed 100.");
         }
     });
 
     const overallScore =
-        (areaResults.financial.financialScore! * weights.financial +
-         areaResults.career.score! * weights.career +
-         areaResults.satisfaction.score! * weights.satisfaction) / 100;
+        (financialScore * weights.financial +
+         careerScore * weights.career +
+         satisfactionScore * weights.satisfaction) / 100;
 
     return Math.min(100, Math.max(0, overallScore));
 }
 
 
- // ============================================
+// ============================================
 // ADVANCED EVALUATION — VERDICT THRESHOLDS
 // ============================================
 
@@ -593,7 +562,7 @@ export const ADVANCED_EVALUATION_VERDICT_THRESHOLDS = {
 
 export function calculateAdvancedEvaluationVerdict(
     overallScore: number | null,
-    financialRequirementMet: boolean | null,
+    financialRequirementMet: boolean,
     mainGoal: AdvancedEvaluationGoal
 ): AdvancedEvaluationVerdict | null {
 
@@ -614,7 +583,7 @@ export function calculateAdvancedEvaluationVerdict(
     // Financial threshold override.
     // Career growth is the only exception.
     if (
-        financialRequirementMet === false &&
+        !financialRequirementMet &&
         mainGoal !== "careerGrowth"
     ) {
         return "notWorthIt";
@@ -708,19 +677,12 @@ export function prepareAdvancedAdditionalFactorsSummary(
 
     // Process predefined factors.
     addFactor("paidHolidays", input.paidHolidays);
-
     addFactor("parentalLeave", input.parentalLeave);
-
     addFactor("pensionContribution", input.pensionContribution);
-
     addFactor("healthInsurance", input.healthInsurance);
-
     addFactor("mealsAccommodation", input.mealsAccommodation);
-
     addFactor("relocation", input.relocation);
-
     addFactor("workingArrangement", input.workingArrangement);
-
     addFactor("contractStability", input.contractStability);
 
 
@@ -925,6 +887,7 @@ export function calculateAdvancedEvaluationResult(
         evaluatedAt: new Date(evaluatedAt.getTime()),
     };
 }
+
 
 
 

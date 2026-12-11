@@ -1,13 +1,8 @@
-
 import {
     Controller,
     useFieldArray,
     useFormContext,
 } from "react-hook-form";
-
-import {
-    FontAwesome6,
-} from "@expo/vector-icons";
 
 import {
     Pressable,
@@ -24,6 +19,7 @@ import {
 import FormSectionHeading from "../quick/FormSectionHeading";
 
 import { useTheme } from "@/theme";
+import CustomEntrySection from "./CustomEntrySection";
 
 import type {
     AdvancedEvaluationPeriod,
@@ -77,95 +73,6 @@ function SectionDivider() {
             className="h-px"
             style={{ backgroundColor: theme.border }}
         />
-    );
-}
-
-
-function AnswerStateOption({
-    label,
-    selected,
-    onPress,
-}: {
-    label: string;
-    selected: boolean;
-    onPress: () => void;
-}) {
-    const { theme } = useTheme();
-
-    return (
-        <Pressable
-            onPress={onPress}
-            accessibilityRole="button"
-            accessibilityState={{ selected }}
-            className="rounded-full border px-3 py-2"
-            style={{
-                borderColor: selected ? theme.primary : theme.border,
-                backgroundColor: selected
-                    ? theme.surfaceSecondary
-                    : theme.surface,
-            }}
-        >
-            <AppText
-                variant="caption"
-                color={selected ? "primary" : "muted"}
-            >
-                {label}
-            </AppText>
-        </Pressable>
-    );
-}
-
-
-function AddEntryButton({
-    label,
-    onPress,
-}: {
-    label: string;
-    onPress: () => void;
-}) {
-    return (
-        <Pressable
-            onPress={onPress}
-            accessibilityRole="button"
-            className="flex-row items-center gap-2 self-start py-2"
-        >
-            <FontAwesome6
-                name="plus"
-                size={14}
-                color="#60A5FA"
-            />
-
-            <AppText variant="label" color="primary">
-                {label}
-            </AppText>
-        </Pressable>
-    );
-}
-
-
-function RemoveEntryButton({
-    label,
-    onPress,
-}: {
-    label: string;
-    onPress: () => void;
-}) {
-    return (
-        <Pressable
-            onPress={onPress}
-            accessibilityRole="button"
-            className="flex-row items-center gap-1"
-        >
-            <FontAwesome6
-                name="trash"
-                size={13}
-                color="#EF4444"
-            />
-
-            <AppText variant="caption" color="muted">
-                {label}
-            </AppText>
-        </Pressable>
     );
 }
 
@@ -239,64 +146,22 @@ function OptionalNumericField({
         <Controller
             control={control}
             name={name}
-            render={({ field, fieldState }) => {
-
-                const isNotApplicable =
-                    field.value === "notApplicable";
-
-                const isUnknown =
-                    field.value === "unknown";
-
-                const inputValue =
-                    isNotApplicable || isUnknown
-                        ? ""
-                        : field.value;
-
-                return (
-                    <View className="gap-2">
-
-                        <TextField
-                            label={label}
-                            value={inputValue}
-                            onChangeText={field.onChange}
-                            onBlur={field.onBlur}
-                            placeholder={placeholder}
-                            keyboardType="decimal-pad"
-                            helperText={helperText}
-                            error={
-                                fieldState.error
-                                    ? t("advanced.financial.validation.invalidAmount")
-                                    : undefined
-                            }
-                        />
-
-                        <View className="flex-row flex-wrap gap-2">
-
-                            <AnswerStateOption
-                                label={t("advanced.financial.answerStates.notApplicable")}
-                                selected={isNotApplicable}
-                                onPress={() =>
-                                    field.onChange(
-                                        isNotApplicable ? "" : "notApplicable"
-                                    )
-                                }
-                            />
-
-                            <AnswerStateOption
-                                label={t("advanced.financial.answerStates.unknown")}
-                                selected={isUnknown}
-                                onPress={() =>
-                                    field.onChange(
-                                        isUnknown ? "" : "unknown"
-                                    )
-                                }
-                            />
-
-                        </View>
-
-                    </View>
-                );
-            }}
+            render={({ field, fieldState }) => (
+                <TextField
+                    label={label}
+                    value={field.value}
+                    onChangeText={field.onChange}
+                    onBlur={field.onBlur}
+                    placeholder={placeholder}
+                    keyboardType="decimal-pad"
+                    helperText={helperText}
+                    error={
+                        fieldState.error
+                            ? t("advanced.financial.validation.invalidAmount")
+                            : undefined
+                    }
+                />
+            )}
         />
     );
 }
@@ -461,85 +326,61 @@ export default function FinancialSection({
                 />
 
 
-                {/* CUSTOM INCOME */}
 
-                {customIncome.fields.map((entry, index) => (
+{/* CUSTOM INCOME */}
 
-                    <View
-                        key={entry.fieldKey}
-                        className="gap-3 rounded-xl border p-3"
-                        style={{
-                            borderColor: theme.border,
-                            backgroundColor: theme.surface,
-                        }}
-                    >
-                        <View className="flex-row items-center justify-between">
+<CustomEntrySection
+    entries={customIncome.fields.map((entry) => ({
+        id: entry.id,
+        name: entry.name,
+        value: entry.amount,
+    }))}
+    addLabel={t("advanced.financial.custom.addIncome")}
+    saveLabel={t("advanced.financial.custom.save", { defaultValue: "Save" })}
+    cancelLabel={t("advanced.financial.custom.cancel", { defaultValue: "Cancel" })}
+    editLabel={t("advanced.financial.custom.edit", { defaultValue: "Edit" })}
+    removeLabel={t("advanced.financial.custom.remove")}
+    nameLabel={t("advanced.financial.custom.name")}
+    namePlaceholder={t("advanced.financial.custom.namePlaceholder")}
+    valueLabel={t("advanced.financial.custom.amount")}
+    valuePlaceholder={t("advanced.financial.custom.amountPlaceholder")}
+    valueSuffix={currency}
+    requiredError={t("advanced.financial.validation.required")}
+    invalidAmountError={t("advanced.financial.validation.invalidAmount")}
+    onAdd={({ name, value }) =>
+        customIncome.append({
+            id: createEntryId(),
+            name,
+            amount: value,
+        })
+    }
+    onUpdate={(id, updatedEntry) => {
+        const index = customIncome.fields.findIndex(
+            (entry) => entry.id === id
+        );
 
-                            <AppText variant="label">
-                                {t("advanced.financial.custom.entry")} {index + 1}
-                            </AppText>
+        if (index !== -1) {
+            customIncome.update(index, {
+                id,
+                name: updatedEntry.name,
+                amount: updatedEntry.value,
+            });
+        }
+    }}
+    onRemove={(id) => {
+        const index = customIncome.fields.findIndex(
+            (entry) => entry.id === id
+        );
 
-                            <RemoveEntryButton
-                                label={t("advanced.financial.custom.remove")}
-                                onPress={() => customIncome.remove(index)}
-                            />
-
-                        </View>
-
-
-                        <Controller
-                            control={control}
-                            name={`financial.income.customIncome.${index}.name` as const}
-                            render={({ field, fieldState }) => (
-                                <TextField
-                                    label={t("advanced.financial.custom.name")}
-                                    value={field.value}
-                                    onChangeText={field.onChange}
-                                    onBlur={field.onBlur}
-                                    placeholder={t("advanced.financial.custom.namePlaceholder")}
-                                    error={
-                                        fieldState.error
-                                            ? t("advanced.financial.validation.required")
-                                            : undefined
-                                    }
-                                />
-                            )}
-                        />
-
-
-                        <Controller
-                            control={control}
-                            name={`financial.income.customIncome.${index}.amount` as const}
-                            render={({ field, fieldState }) => (
-                                <TextField
-                                    label={t("advanced.financial.custom.amount")}
-                                    value={field.value}
-                                    onChangeText={field.onChange}
-                                    onBlur={field.onBlur}
-                                    placeholder={t("advanced.financial.custom.amountPlaceholder")}
-                                    keyboardType="decimal-pad"
-                                    error={
-                                        fieldState.error
-                                            ? t("advanced.financial.validation.invalidAmount")
-                                            : undefined
-                                    }
-                                />
-                            )}
-                        />
-
-                    </View>
-
-                ))}
+        if (index !== -1) {
+            customIncome.remove(index);
+        }
+    }}
+/>
 
 
-                <AddEntryButton
-                    label={t("advanced.financial.custom.addIncome")}
-                    onPress={() => customIncome.append({
-                        id: createEntryId(),
-                        name: "",
-                        amount: "",
-                    })}
-                />
+
+               
 
             </View>
 
@@ -586,85 +427,58 @@ export default function FinancialSection({
                 />
 
 
-                {/* CUSTOM EXPENSES */}
+                
+{/* CUSTOM EXPENSES */}
 
-                {customExpenses.fields.map((entry, index) => (
+<CustomEntrySection
+    entries={customExpenses.fields.map((entry) => ({
+        id: entry.id,
+        name: entry.name,
+        value: entry.amount,
+    }))}
+    addLabel={t("advanced.financial.custom.addExpense")}
+    saveLabel={t("advanced.financial.custom.save", { defaultValue: "Save" })}
+    cancelLabel={t("advanced.financial.custom.cancel", { defaultValue: "Cancel" })}
+    editLabel={t("advanced.financial.custom.edit", { defaultValue: "Edit" })}
+    removeLabel={t("advanced.financial.custom.remove")}
+    nameLabel={t("advanced.financial.custom.name")}
+    namePlaceholder={t("advanced.financial.custom.namePlaceholder")}
+    valueLabel={t("advanced.financial.custom.amount")}
+    valuePlaceholder={t("advanced.financial.custom.amountPlaceholder")}
+    valueSuffix={currency}
+    requiredError={t("advanced.financial.validation.required")}
+    invalidAmountError={t("advanced.financial.validation.invalidAmount")}
+    onAdd={({ name, value }) =>
+        customExpenses.append({
+            id: createEntryId(),
+            name,
+            amount: value,
+        })
+    }
+    onUpdate={(id, updatedEntry) => {
+        const index = customExpenses.fields.findIndex(
+            (entry) => entry.id === id
+        );
 
-                    <View
-                        key={entry.fieldKey}
-                        className="gap-3 rounded-xl border p-3"
-                        style={{
-                            borderColor: theme.border,
-                            backgroundColor: theme.surface,
-                        }}
-                    >
-                        <View className="flex-row items-center justify-between">
+        if (index !== -1) {
+            customExpenses.update(index, {
+                id,
+                name: updatedEntry.name,
+                amount: updatedEntry.value,
+            });
+        }
+    }}
+    onRemove={(id) => {
+        const index = customExpenses.fields.findIndex(
+            (entry) => entry.id === id
+        );
 
-                            <AppText variant="label">
-                                {t("advanced.financial.custom.entry")} {index + 1}
-                            </AppText>
+        if (index !== -1) {
+            customExpenses.remove(index);
+        }
+    }}
+/>
 
-                            <RemoveEntryButton
-                                label={t("advanced.financial.custom.remove")}
-                                onPress={() => customExpenses.remove(index)}
-                            />
-
-                        </View>
-
-
-                        <Controller
-                            control={control}
-                            name={`financial.expenses.customExpenses.${index}.name` as const}
-                            render={({ field, fieldState }) => (
-                                <TextField
-                                    label={t("advanced.financial.custom.name")}
-                                    value={field.value}
-                                    onChangeText={field.onChange}
-                                    onBlur={field.onBlur}
-                                    placeholder={t("advanced.financial.custom.namePlaceholder")}
-                                    error={
-                                        fieldState.error
-                                            ? t("advanced.financial.validation.required")
-                                            : undefined
-                                    }
-                                />
-                            )}
-                        />
-
-
-                        <Controller
-                            control={control}
-                            name={`financial.expenses.customExpenses.${index}.amount` as const}
-                            render={({ field, fieldState }) => (
-                                <TextField
-                                    label={t("advanced.financial.custom.amount")}
-                                    value={field.value}
-                                    onChangeText={field.onChange}
-                                    onBlur={field.onBlur}
-                                    placeholder={t("advanced.financial.custom.amountPlaceholder")}
-                                    keyboardType="decimal-pad"
-                                    error={
-                                        fieldState.error
-                                            ? t("advanced.financial.validation.invalidAmount")
-                                            : undefined
-                                    }
-                                />
-                            )}
-                        />
-
-                    </View>
-
-                ))}
-
-
-                <AddEntryButton
-                    label={t("advanced.financial.custom.addExpense")}
-                    onPress={() => customExpenses.append({
-                        id: createEntryId(),
-                        name: "",
-                        amount: "",
-                    })}
-                />
 
             </View>
 
@@ -721,85 +535,57 @@ export default function FinancialSection({
                 />
 
 
-                {/* CUSTOM TIME */}
+               
+{/* CUSTOM TIME */}
 
-                {customTime.fields.map((entry, index) => (
+<CustomEntrySection
+    entries={customTime.fields.map((entry) => ({
+        id: entry.id,
+        name: entry.name,
+        value: entry.hours,
+    }))}
+    addLabel={t("advanced.financial.custom.addTime")}
+    saveLabel={t("advanced.financial.custom.save", { defaultValue: "Save" })}
+    cancelLabel={t("advanced.financial.custom.cancel", { defaultValue: "Cancel" })}
+    editLabel={t("advanced.financial.custom.edit", { defaultValue: "Edit" })}
+    removeLabel={t("advanced.financial.custom.remove")}
+    nameLabel={t("advanced.financial.custom.name")}
+    namePlaceholder={t("advanced.financial.custom.namePlaceholder")}
+    valueLabel={t("advanced.financial.custom.hours")}
+    valuePlaceholder={t("advanced.financial.custom.hoursPlaceholder")}
+    valueSuffix="h"
+    requiredError={t("advanced.financial.validation.required")}
+    invalidAmountError={t("advanced.financial.validation.invalidAmount")}
+    onAdd={({ name, value }) =>
+        customTime.append({
+            id: createEntryId(),
+            name,
+            hours: value,
+        })
+    }
+    onUpdate={(id, updatedEntry) => {
+        const index = customTime.fields.findIndex(
+            (entry) => entry.id === id
+        );
 
-                    <View
-                        key={entry.fieldKey}
-                        className="gap-3 rounded-xl border p-3"
-                        style={{
-                            borderColor: theme.border,
-                            backgroundColor: theme.surface,
-                        }}
-                    >
-                        <View className="flex-row items-center justify-between">
+        if (index !== -1) {
+            customTime.update(index, {
+                id,
+                name: updatedEntry.name,
+                hours: updatedEntry.value,
+            });
+        }
+    }}
+    onRemove={(id) => {
+        const index = customTime.fields.findIndex(
+            (entry) => entry.id === id
+        );
 
-                            <AppText variant="label">
-                                {t("advanced.financial.custom.entry")} {index + 1}
-                            </AppText>
-
-                            <RemoveEntryButton
-                                label={t("advanced.financial.custom.remove")}
-                                onPress={() => customTime.remove(index)}
-                            />
-
-                        </View>
-
-
-                        <Controller
-                            control={control}
-                            name={`financial.time.customTime.${index}.name` as const}
-                            render={({ field, fieldState }) => (
-                                <TextField
-                                    label={t("advanced.financial.custom.name")}
-                                    value={field.value}
-                                    onChangeText={field.onChange}
-                                    onBlur={field.onBlur}
-                                    placeholder={t("advanced.financial.custom.namePlaceholder")}
-                                    error={
-                                        fieldState.error
-                                            ? t("advanced.financial.validation.required")
-                                            : undefined
-                                    }
-                                />
-                            )}
-                        />
-
-
-                        <Controller
-                            control={control}
-                            name={`financial.time.customTime.${index}.hours` as const}
-                            render={({ field, fieldState }) => (
-                                <TextField
-                                    label={t("advanced.financial.custom.hours")}
-                                    value={field.value}
-                                    onChangeText={field.onChange}
-                                    onBlur={field.onBlur}
-                                    placeholder={t("advanced.financial.custom.hoursPlaceholder")}
-                                    keyboardType="decimal-pad"
-                                    error={
-                                        fieldState.error
-                                            ? t("advanced.financial.validation.invalidAmount")
-                                            : undefined
-                                    }
-                                />
-                            )}
-                        />
-
-                    </View>
-
-                ))}
-
-
-                <AddEntryButton
-                    label={t("advanced.financial.custom.addTime")}
-                    onPress={() => customTime.append({
-                        id: createEntryId(),
-                        name: "",
-                        hours: "",
-                    })}
-                />
+        if (index !== -1) {
+            customTime.remove(index);
+        }
+    }}
+/>
 
             </View>
 

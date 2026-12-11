@@ -7,47 +7,40 @@ import { useTheme } from "@/theme";
 
 import type {
     AdvancedRating,
-    AdvancedRatingAnswer,
+    AdvancedRatingFormAnswer,
 } from "@/types/advancedEvaluation";
 
 
-export type AdvancedRatingScale = Record<
-    AdvancedRating,
-    {
-        label: string;
-        description: string;
-    }
->;
+export type AdvancedRatingScale = Record<AdvancedRating, string>;
 
 
 interface AdvancedRatingQuestionProps {
     question: string;
-    helperText?: string;
 
-    value: AdvancedRatingAnswer;
-    onChange: (value: AdvancedRatingAnswer) => void;
+    value: AdvancedRatingFormAnswer;
+    onChange: (value: AdvancedRatingFormAnswer) => void;
 
     scale: AdvancedRatingScale;
 
-    notApplicableLabel: string;
-    unknownLabel: string;
+    notRelevantLabel: string;
 
-    allowNotApplicable?: boolean;
+    error?: string;
 }
 
 
 const RATINGS: AdvancedRating[] = [1, 2, 3, 4, 5];
 
+const NOT_RELEVANT_COLOR = "#D97706";
+const NOT_RELEVANT_BACKGROUND = "rgba(217, 119, 6, 0.12)";
+
 
 export default function AdvancedRatingQuestion({
     question,
-    helperText,
     value,
     onChange,
     scale,
-    notApplicableLabel,
-    unknownLabel,
-    allowNotApplicable = true,
+    notRelevantLabel,
+    error,
 }: AdvancedRatingQuestionProps) {
 
     const { theme } = useTheme();
@@ -55,218 +48,160 @@ export default function AdvancedRatingQuestion({
     const selectedRating =
         typeof value === "number" ? value : null;
 
+    const isExcluded = value === "excluded";
+
 
     return (
-        <View className="gap-3">
+        <View className="gap-2">
 
-            {/* QUESTION */}
+            {/* QUESTION AND EXCLUSION */}
 
-            <View className="gap-1">
+            <View className="flex-row items-center justify-between gap-3">
 
-                <AppText variant="title">
-                    {question}
-                </AppText>
-
-                {helperText && (
-                    <AppText variant="bodySmall" color="muted">
-                        {helperText}
+                <View className="flex-1">
+                    <AppText variant="label">
+                        {question}
                     </AppText>
-                )}
+                </View>
 
-            </View>
-
-
-            {/* RATING OPTIONS */}
-
-            <View className="flex-row gap-1">
-
-                {RATINGS.map((rating) => {
-
-                    const selected = selectedRating === rating;
-
-                    const filled =
-                        selectedRating !== null &&
-                        rating <= selectedRating;
-
-                    const option = scale[rating];
-
-                    return (
-                        <Pressable
-                            key={rating}
-                            onPress={() => onChange(rating)}
-                            accessibilityRole="radio"
-                            accessibilityState={{
-                                checked: selected,
-                            }}
-                            accessibilityLabel={
-                                `${rating} out of 5. ${option.label}. ${option.description}`
-                            }
-                            className="flex-1 min-w-0 items-center gap-1.5 rounded-lg py-2"
-                            style={{
-                                backgroundColor: selected
-                                    ? theme.surfaceSecondary
-                                    : "transparent",
-                            }}
-                        >
-
-                            <Ionicons
-                                name={filled ? "star" : "star-outline"}
-                                size={25}
-                                color={filled ? theme.primary : theme.muted}
-                            />
-
-                            <AppText
-                                variant="caption"
-                                color={selected ? "primary" : "muted"}
-                                style={{
-                                    fontWeight: selected ? "700" : "400",
-                                }}
-                            >
-                                {rating}
-                            </AppText>
-
-                            <AppText
-                                variant="caption"
-                                color={selected ? "foreground" : "muted"}
-                                align="center"
-                                style={{
-                                    fontSize: 10,
-                                    lineHeight: 13,
-                                    fontWeight: selected ? "600" : "400",
-                                }}
-                            >
-                                {option.label}
-                            </AppText>
-
-                        </Pressable>
-                    );
-                })}
-
-            </View>
-
-
-            {/* SELECTED DESCRIPTION */}
-
-            {selectedRating !== null && (
-
-                <View
-                    className="rounded-lg p-3 gap-1"
+                <Pressable
+                    onPress={() =>
+                        onChange(isExcluded ? null : "excluded")
+                    }
+                    accessibilityRole="radio"
+                    accessibilityState={{
+                        checked: isExcluded,
+                    }}
+                    accessibilityLabel={notRelevantLabel}
+                    className="min-h-8 flex-row items-center justify-center gap-1 rounded-md border px-2"
                     style={{
-                        backgroundColor: theme.surfaceSecondary,
+                        borderColor: NOT_RELEVANT_COLOR,
+                        backgroundColor: isExcluded
+                            ? NOT_RELEVANT_BACKGROUND
+                            : "transparent",
                     }}
                 >
+                    <Ionicons
+                        name={
+                            isExcluded
+                                ? "checkmark-circle"
+                                : "remove-circle-outline"
+                        }
+                        size={16}
+                        color={NOT_RELEVANT_COLOR}
+                    />
 
-                    <AppText variant="label" color="primary">
-                        {selectedRating} – {scale[selectedRating].label}
+                    <AppText
+                        variant="caption"
+                        style={{
+                            color: NOT_RELEVANT_COLOR,
+                            fontWeight: "600",
+                        }}
+                    >
+                        {notRelevantLabel}
                     </AppText>
+                </Pressable>
 
-                    <AppText variant="bodySmall">
-                        {scale[selectedRating].description}
-                    </AppText>
+            </View>
+
+
+            {/* STARS AND SELECTED LABEL */}
+
+            <View className="flex-row items-center gap-2">
+
+                {/* STAR ROW */}
+
+                <View className="flex-1 flex-row gap-1">
+
+                    {RATINGS.map((rating) => {
+
+                        const selected = selectedRating === rating;
+
+                        const filled =
+                            selectedRating !== null &&
+                            rating <= selectedRating;
+
+                        return (
+                            <Pressable
+                                key={rating}
+                                onPress={() => onChange(rating)}
+                                accessibilityRole="radio"
+                                accessibilityState={{
+                                    checked: selected,
+                                }}
+                                accessibilityLabel={
+                                    `${rating} out of 5. ${scale[rating]}`
+                                }
+                                className="flex-1 min-w-0 min-h-11 items-center justify-center rounded-lg"
+                                style={{
+                                    backgroundColor: selected
+                                        ? theme.surfaceSecondary
+                                        : "transparent",
+                                }}
+                            >
+                                <Ionicons
+                                    name={filled ? "star" : "star-outline"}
+                                    size={25}
+                                    color={
+                                        filled && !isExcluded
+                                            ? theme.primary
+                                            : theme.muted
+                                    }
+                                />
+                            </Pressable>
+                        );
+                    })}
 
                 </View>
 
-            )}
 
+                {/* FIXED-WIDTH FEEDBACK */}
 
-            {/* NOT APPLICABLE / UNKNOWN */}
-
-            <View className="flex-row flex-wrap gap-2">
-
-
-                {allowNotApplicable && (
-                <Pressable
-                    onPress={() =>
-                        onChange(
-                            value === "notApplicable"
-                                ? null
-                                : "notApplicable"
-                        )
-                    }
-                    accessibilityRole="radio"
-                    accessibilityState={{
-                        checked: value === "notApplicable",
-                    }}
-                    className="flex-row items-center gap-2 rounded-lg border px-3 py-2"
+                <View
+                    className="items-end justify-center"
                     style={{
-                        borderColor: value === "notApplicable"
-                            ? theme.primary
-                            : theme.border,
-                        backgroundColor: value === "notApplicable"
-                            ? theme.surfaceSecondary
-                            : "transparent",
+                        width: 112,
+                        flexShrink: 0,
                     }}
                 >
-                    <Ionicons
-                        name={
-                            value === "notApplicable"
-                                ? "checkmark-circle"
-                                : "ellipse-outline"
-                        }
-                        size={18}
-                        color={
-                            value === "notApplicable"
-                                ? theme.primary
-                                : theme.muted
-                        }
-                    />
+                    {selectedRating !== null && (
+                        <AppText
+                            variant="caption"
+                            color="primary"
+                            style={{ textAlign: "right" }}
+                        >
+                            {scale[selectedRating]}
+                        </AppText>
+                    )}
 
-                    <AppText
-                        variant="bodySmall"
-                        color={value === "notApplicable" ? "primary" : "muted"}
-                    >
-                        {notApplicableLabel}
-                    </AppText>
-                </Pressable>
-                )}
-
-
-                <Pressable
-                    onPress={() =>
-                        onChange(
-                            value === "unknown"
-                                ? null
-                                : "unknown"
-                        )
-                    }
-                    accessibilityRole="radio"
-                    accessibilityState={{
-                        checked: value === "unknown",
-                    }}
-                    className="flex-row items-center gap-2 rounded-lg border px-3 py-2"
-                    style={{
-                        borderColor: value === "unknown"
-                            ? theme.primary
-                            : theme.border,
-                        backgroundColor: value === "unknown"
-                            ? theme.surfaceSecondary
-                            : "transparent",
-                    }}
-                >
-                    <Ionicons
-                        name={
-                            value === "unknown"
-                                ? "checkmark-circle"
-                                : "help-circle-outline"
-                        }
-                        size={18}
-                        color={
-                            value === "unknown"
-                                ? theme.primary
-                                : theme.muted
-                        }
-                    />
-
-                    <AppText
-                        variant="bodySmall"
-                        color={value === "unknown" ? "primary" : "muted"}
-                    >
-                        {unknownLabel}
-                    </AppText>
-                </Pressable>
+                    {isExcluded && (
+                        <AppText
+                            variant="caption"
+                            style={{
+                                color: NOT_RELEVANT_COLOR,
+                                textAlign: "right",
+                            }}
+                        >
+                            {notRelevantLabel}
+                        </AppText>
+                    )}
+                </View>
 
             </View>
+
+
+            {/* VALIDATION ERROR */}
+
+            {error && (
+                <AppText
+                    variant="caption"
+                    color="error"
+                >
+                    {error}
+                </AppText>
+            )}
 
         </View>
     );
 }
+

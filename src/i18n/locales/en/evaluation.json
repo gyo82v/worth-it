@@ -360,6 +360,10 @@
 
 
   },
+
+
+
+
   "advanced": {
     "title": "Advanced Evaluation",
     "description": "Get a more detailed picture of your work by considering income, expenses, working hours and additional factors.",
@@ -475,7 +479,10 @@
       "remove": "Remove",
       "addIncome": "Add other income",
       "addExpense": "Add other expense",
-      "addTime": "Add other time"
+      "addTime": "Add other time",
+      "save": "Save",
+      "cancel": "Cancel",
+      "edit": "Edit"
     },
     "validation": {
       "invalidAmount": "Enter a valid non-negative amount.",
@@ -486,7 +493,8 @@
     "title": "Career growth",
     "answerStates": {
       "notApplicable": "Not applicable",
-      "unknown": "Unknown"
+      "unknown": "Unknown",
+      "notRelevant": "Not relevant"
     },
     "questions": {
       "skillDevelopment": {
@@ -583,7 +591,8 @@
     "title": "Job satisfaction",
     "answerStates": {
       "notApplicable": "Not applicable",
-      "unknown": "Unknown"
+      "unknown": "Unknown",
+      "notRelevant": "Not relevant"
     },
     "questions": {
       "colleagues": {

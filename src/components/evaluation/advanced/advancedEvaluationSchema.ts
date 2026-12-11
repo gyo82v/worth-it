@@ -1,11 +1,25 @@
+
 import { z } from "zod";
-import type {AdvancedPersonalisationFormValues} from "@/types/advancedEvaluation";
+import type {
+    AdvancedPersonalisationFormValues,
+} from "@/types/advancedEvaluation";
 
 // ============================================
 // SHARED VALIDATION
 // ============================================
 
 const decimalPattern = /^\d+(?:[.,]\d{1,2})?$/;
+
+function isValidDecimal(value: string): boolean {
+    return (
+        decimalPattern.test(value) &&
+        Number.isFinite(Number(value.replace(",", ".")))
+    );
+}
+
+function parseDecimal(value: string): number {
+    return Number(value.replace(",", "."));
+}
 
 const ratingSchema = z.union([
     z.literal(1),
@@ -31,47 +45,64 @@ const impactSchema = z.enum([
 // Zero is allowed.
 const requiredNumberSchema = z.string()
     .trim()
-    .refine(
-        (value) => decimalPattern.test(value),
-        { message: "invalidAmount" }
-    )
-    .transform(
-        (value) => Number(value.replace(",", "."))
-    );
+    .min(1, "required")
+    .refine(isValidDecimal, {
+        message: "invalidAmount",
+    })
+    .transform(parseDecimal);
 
 
-// Optional number or explicit answer state.
-// Empty string = null.
-const optionalNumericAnswerSchema = z.union([
-    z.literal("notApplicable"),
-    z.literal("unknown"),
-    z.string()
-        .trim()
-        .refine(
-            (value) => value === "" || decimalPattern.test(value),
-            { message: "invalidAmount" }
-        )
-        .transform(
-            (value) => value === ""
-                ? null
-                : Number(value.replace(",", "."))
-        ),
-]);
+// Optional financial number.
+// Empty string = zero.
+// Temporary compatibility: N/A = zero.
+// Unknown is rejected.
+const optionalNumericAnswerSchema = z.string()
+    .trim()
+    .superRefine((value, ctx) => {
+
+        if (value === "unknown") {
+            ctx.addIssue({
+                code: "custom",
+                message: "invalidAmount",
+            });
+
+            return;
+        }
+
+        if (
+            value !== "" &&
+            value !== "notApplicable" &&
+            !isValidDecimal(value)
+        ) {
+            ctx.addIssue({
+                code: "custom",
+                message: "invalidAmount",
+            });
+        }
+    })
+    .transform((value) => {
+
+        if (
+            value === "" ||
+            value === "notApplicable" ||
+            value === "unknown"
+        ) {
+            return 0;
+        }
+
+        return parseDecimal(value);
+    });
 
 
-// Custom financial entries do not support N/A.
-// Empty string = null.
+// Custom financial entries must be completed.
+// The user must remove an entry instead of leaving it empty.
 const customNumericSchema = z.string()
     .trim()
-    .refine(
-        (value) => value === "" || decimalPattern.test(value),
-        { message: "invalidAmount" }
-    )
-    .transform(
-        (value) => value === ""
-            ? null
-            : Number(value.replace(",", "."))
-    );
+    .min(1, "required")
+    .refine(isValidDecimal, {
+        message: "invalidAmount",
+    })
+    .transform(parseDecimal);
 
 
 // ============================================
@@ -80,20 +111,16 @@ const customNumericSchema = z.string()
 
 const minimumHourlyEarningsSchema = z.string()
     .trim()
+    .min(1, "required")
+    .refine(isValidDecimal, {
+        message: "invalidAmount",
+    })
     .refine(
-        (value) =>
-            value === "" ||
-            (
-                decimalPattern.test(value) &&
-                Number(value.replace(",", ".")) > 0
-            ),
+        (value) => parseDecimal(value) > 0,
         { message: "invalidAmount" }
     )
-    .transform(
-        (value) => value === ""
-            ? null
-            : Number(value.replace(",", "."))
-    );
+    .transform(parseDecimal);
+
 
 const personalisationSchema = z.object({
 
@@ -190,27 +217,60 @@ const financialSchema = z.object({
 
     }),
 
+}).superRefine((financial, ctx) => {
+
+    // All optional time values have already been converted to numbers.
+    const customTimeHours = financial.time.customTime.reduce(
+        (total, entry) => total + entry.hours,
+        0
+    );
+
+    const totalCommittedHours =
+        financial.time.paidWorkingHours +
+        financial.time.unpaidOvertime +
+        financial.time.commuting +
+        financial.time.homePreparation +
+        financial.time.trainingOutsideWork +
+        customTimeHours;
+
+    // Total committed time must be greater than zero.
+    if (totalCommittedHours <= 0) {
+        ctx.addIssue({
+            code: "custom",
+            path: ["time", "paidWorkingHours"],
+            message: "positiveTotalHours",
+        });
+    }
 });
+
 
 
 // ============================================
 // CAREER
 // ============================================
 
+// "excluded" is a form-only state.
+// Zod converts it to null before calculation.
 const careerRatingAnswerSchema = z.union([
     ratingSchema,
-    z.literal("notApplicable"),
-    z.literal("unknown"),
+    z.literal("excluded"),
     z.null(),
-]);
+]).transform((value) => {
+    return typeof value === "number" ? value : null;
+});
+
 
 const academicCreditsSchema = z.union([
     z.literal("yes"),
     z.literal("no"),
-    z.literal("notApplicable"),
-    z.literal("unknown"),
+    z.literal("excluded"),
     z.null(),
-]);
+]).transform((value) => {
+    return value === "yes" || value === "no"
+        ? value
+        : null;
+});
+
 
 const careerSchema = z.object({
 
@@ -222,6 +282,22 @@ const careerSchema = z.object({
 
     curriculumRelevance: careerRatingAnswerSchema,
 
+}).superRefine((career, ctx) => {
+
+    const answeredCriteria = [
+        career.skillDevelopment,
+        career.networking,
+        career.academicCredits,
+        career.curriculumRelevance,
+    ].filter((value) => value !== null).length;
+
+    if (answeredCriteria < 2) {
+        ctx.addIssue({
+            code: "custom",
+            path: ["skillDevelopment"],
+            message: "minimumCriteria",
+        });
+    }
 });
 
 
@@ -229,46 +305,64 @@ const careerSchema = z.object({
 // SATISFACTION
 // ============================================
 
-// Satisfaction questions do not all allow N/A.
 const satisfactionRatingAnswerSchema = z.union([
     ratingSchema,
-    z.literal("unknown"),
+    z.literal("excluded"),
     z.null(),
-]);
+]).transform((value) => {
+    return typeof value === "number" ? value : null;
+});
+
 
 const satisfactionSchema = z.object({
 
-    colleagues: careerRatingAnswerSchema,
+    colleagues: satisfactionRatingAnswerSchema,
 
-    management: careerRatingAnswerSchema,
+    management: satisfactionRatingAnswerSchema,
 
     workLifeBalance: satisfactionRatingAnswerSchema,
 
     stressManageability: satisfactionRatingAnswerSchema,
 
+}).superRefine((satisfaction, ctx) => {
+
+    const answeredCriteria = [
+        satisfaction.colleagues,
+        satisfaction.management,
+        satisfaction.workLifeBalance,
+        satisfaction.stressManageability,
+    ].filter((value) => value !== null).length;
+
+    if (answeredCriteria < 2) {
+        ctx.addIssue({
+            code: "custom",
+            path: ["colleagues"],
+            message: "minimumCriteria",
+        });
+    }
 });
+
 
 
 // ============================================
 // ADDITIONAL FACTORS
 // ============================================
 
+// Retained temporarily until Phase 4.
 const unknownFactorSchema = z.object({
     value: z.literal("unknown"),
 });
+
 
 const paidHolidaysSchema = z.union([
 
     z.object({
         value: z.string()
             .trim()
-            .refine(
-                (value) => decimalPattern.test(value),
-                { message: "invalidAmount" }
-            )
-            .transform(
-                (value) => Number(value.replace(",", "."))
-            ),
+            .refine(isValidDecimal, {
+                message: "invalidAmount",
+            })
+            .transform(parseDecimal),
         impact: impactSchema,
     }),
 
@@ -437,3 +531,4 @@ export const advancedEvaluationSchema = z.object({
 
 export type AdvancedEvaluationSchemaOutput =
     z.output<typeof advancedEvaluationSchema>;
+

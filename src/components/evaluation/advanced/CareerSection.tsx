@@ -1,15 +1,13 @@
 
 import { Controller, useFormContext } from "react-hook-form";
 import { Pressable, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 
 import FormDivider from "../quick/FormDivider";
 import FormSectionHeading from "../quick/FormSectionHeading";
 
-import {
-    AppText,
-} from "@/components/ui";
-
+import { AppText } from "@/components/ui";
 import { useTheme } from "@/theme";
 
 import AdvancedRatingQuestion, {
@@ -17,9 +15,7 @@ import AdvancedRatingQuestion, {
 } from "./AdvancedRatingQuestion";
 
 import type {
-    AdvancedRating,
     AdvancedEvaluationFormValues,
-    AdvancedYesNoAnswer,
 } from "@/types/advancedEvaluation";
 
 
@@ -29,12 +25,7 @@ type CareerQuestion =
     | "curriculumRelevance";
 
 
-const ACADEMIC_OPTIONS: AdvancedYesNoAnswer[] = [
-    "yes",
-    "no",
-    "notApplicable",
-    "unknown",
-];
+const ACADEMIC_OPTIONS = ["yes", "no"] as const;
 
 
 // ============================================
@@ -47,10 +38,10 @@ function AcademicOption({
     label,
     onPress,
 }: {
-    value: AdvancedYesNoAnswer;
+    value: "yes" | "no";
     selected: boolean;
     label: string;
-    onPress: (value: AdvancedYesNoAnswer) => void;
+    onPress: (value: "yes" | "no") => void;
 }) {
     const { theme } = useTheme();
 
@@ -79,6 +70,57 @@ function AcademicOption({
 
 
 // ============================================
+// ACADEMIC EXCLUSION OPTION
+// ============================================
+
+function AcademicExcludedOption({
+    selected,
+    label,
+    onPress,
+}: {
+    selected: boolean;
+    label: string;
+    onPress: () => void;
+}) {
+    return (
+        <Pressable
+            onPress={onPress}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: selected }}
+            accessibilityLabel={label}
+            className="min-h-9 flex-row items-center gap-1 rounded-md border px-2"
+            style={{
+                borderColor: "#D97706",
+                backgroundColor: selected
+                    ? "rgba(217, 119, 6, 0.12)"
+                    : "transparent",
+            }}
+        >
+            <Ionicons
+                name={
+                    selected
+                        ? "checkmark-circle"
+                        : "remove-circle-outline"
+                }
+                size={16}
+                color="#D97706"
+            />
+
+            <AppText
+                variant="caption"
+                style={{
+                    color: "#D97706",
+                    fontWeight: "600",
+                }}
+            >
+                {label}
+            </AppText>
+        </Pressable>
+    );
+}
+
+
+// ============================================
 // COMPONENT
 // ============================================
 
@@ -91,7 +133,7 @@ export default function CareerSection() {
 
 
     // ========================================
-    // RATING LABELS AND DESCRIPTIONS
+    // RATING LABELS
     // ========================================
 
     function createScale(question: CareerQuestion): AdvancedRatingScale {
@@ -99,28 +141,19 @@ export default function CareerSection() {
         const base = `advanced.career.questions.${question}.scale`;
 
         return {
-            1: {
-                label: t(`${base}.1.label`),
-                description: t(`${base}.1.description`),
-            },
-            2: {
-                label: t(`${base}.2.label`),
-                description: t(`${base}.2.description`),
-            },
-            3: {
-                label: t(`${base}.3.label`),
-                description: t(`${base}.3.description`),
-            },
-            4: {
-                label: t(`${base}.4.label`),
-                description: t(`${base}.4.description`),
-            },
-            5: {
-                label: t(`${base}.5.label`),
-                description: t(`${base}.5.description`),
-            },
+            1: t(`${base}.1.label`),
+            2: t(`${base}.2.label`),
+            3: t(`${base}.3.label`),
+            4: t(`${base}.4.label`),
+            5: t(`${base}.5.label`),
         };
     }
+
+
+    const notRelevantLabel = t(
+        "advanced.career.answerStates.notRelevant",
+        { defaultValue: "Not relevant" }
+    );
 
 
     return (
@@ -142,12 +175,10 @@ export default function CareerSection() {
                 render={({ field }) => (
                     <AdvancedRatingQuestion
                         question={t("advanced.career.questions.skillDevelopment.title")}
-                        helperText={t("advanced.career.questions.skillDevelopment.helper")}
                         value={field.value}
                         onChange={field.onChange}
                         scale={createScale("skillDevelopment")}
-                        notApplicableLabel={t("advanced.career.answerStates.notApplicable")}
-                        unknownLabel={t("advanced.career.answerStates.unknown")}
+                        notRelevantLabel={notRelevantLabel}
                     />
                 )}
             />
@@ -164,12 +195,10 @@ export default function CareerSection() {
                 render={({ field }) => (
                     <AdvancedRatingQuestion
                         question={t("advanced.career.questions.networking.title")}
-                        helperText={t("advanced.career.questions.networking.helper")}
                         value={field.value}
                         onChange={field.onChange}
                         scale={createScale("networking")}
-                        notApplicableLabel={t("advanced.career.answerStates.notApplicable")}
-                        unknownLabel={t("advanced.career.answerStates.unknown")}
+                        notRelevantLabel={notRelevantLabel}
                     />
                 )}
             />
@@ -183,46 +212,62 @@ export default function CareerSection() {
             <Controller
                 control={control}
                 name="career.academicCredits"
-                render={({ field }) => (
+                render={({ field }) => {
 
-                    <View className="gap-3">
+                    const isExcluded = field.value === "excluded";
 
-                        <View className="gap-1">
+                    return (
+                        <View className="gap-2">
 
-                            <AppText variant="title">
-                                {t("advanced.career.questions.academicCredits.title")}
-                            </AppText>
+                            <View className="flex-row items-center justify-between gap-3">
+
+                                <View className="flex-1">
+                                    <AppText variant="label">
+                                        {t("advanced.career.questions.academicCredits.title")}
+                                    </AppText>
+                                </View>
+
+                                <AcademicExcludedOption
+                                    selected={isExcluded}
+                                    label={notRelevantLabel}
+                                    onPress={() =>
+                                        field.onChange(
+                                            isExcluded ? null : "excluded"
+                                        )
+                                    }
+                                />
+
+                            </View>
 
                             <AppText variant="bodySmall" color="muted">
                                 {t("advanced.career.questions.academicCredits.helper")}
                             </AppText>
 
+                            <View className="flex-row flex-wrap gap-2">
+
+                                {ACADEMIC_OPTIONS.map((option) => (
+
+                                    <AcademicOption
+                                        key={option}
+                                        value={option}
+                                        selected={field.value === option}
+                                        label={t(`advanced.career.questions.academicCredits.options.${option}`)}
+                                        onPress={(value) =>
+                                            field.onChange(
+                                                field.value === value
+                                                    ? null
+                                                    : value
+                                            )
+                                        }
+                                    />
+
+                                ))}
+
+                            </View>
+
                         </View>
-
-
-                        <View className="flex-row flex-wrap gap-2">
-
-                            {ACADEMIC_OPTIONS.map((option) => (
-
-                                <AcademicOption
-                                    key={option}
-                                    value={option}
-                                    selected={field.value === option}
-                                    label={t(`advanced.career.questions.academicCredits.options.${option}`)}
-                                    onPress={(value) =>
-                                        field.onChange(
-                                            field.value === value ? null : value
-                                        )
-                                    }
-                                />
-
-                            ))}
-
-                        </View>
-
-                    </View>
-
-                )}
+                    );
+                }}
             />
 
 
@@ -237,12 +282,10 @@ export default function CareerSection() {
                 render={({ field }) => (
                     <AdvancedRatingQuestion
                         question={t("advanced.career.questions.curriculumRelevance.title")}
-                        helperText={t("advanced.career.questions.curriculumRelevance.helper")}
                         value={field.value}
                         onChange={field.onChange}
                         scale={createScale("curriculumRelevance")}
-                        notApplicableLabel={t("advanced.career.answerStates.notApplicable")}
-                        unknownLabel={t("advanced.career.answerStates.unknown")}
+                        notRelevantLabel={notRelevantLabel}
                     />
                 )}
             />
@@ -250,3 +293,4 @@ export default function CareerSection() {
         </View>
     );
 }
+

@@ -1,4 +1,6 @@
+
 import type { CurrencyCode } from "@/data/currencies";
+
 // ============================================
 // BASIC TYPES
 // ============================================
@@ -25,50 +27,61 @@ export type AdvancedEvaluationPeriod =
 export type AdvancedRating = 1 | 2 | 3 | 4 | 5;
 
 
-// ANSWER STATES
+// FORM-ONLY ANSWER STATES
 
+// Temporary form states used by the existing UI.
+// These will be removed when the form components are updated.
 export type AdvancedAnswerState =
     | "notApplicable"
     | "unknown";
 
-// Rating: 1–5, N/A, Unknown or unanswered.
 export type AdvancedRatingAnswer =
     | AdvancedRating
-    | AdvancedAnswerState
     | null;
 
-// Numeric value: zero or greater, N/A, Unknown or unanswered.
-export type AdvancedNumericAnswer =
-    | number
-    | AdvancedAnswerState
+export type AdvancedRatingFormAnswer =
+    | AdvancedRating
+    | "excluded"
     | null;
 
-// Yes / No answers, including N/A, Unknown and unanswered.
+export type AdvancedNumericAnswer = number;
+
+export type AdvancedCustomNumericAnswer = number;
+
 export type AdvancedYesNoAnswer =
     | "yes"
     | "no"
-    | AdvancedAnswerState
     | null;
 
+// Form-only state for the academic credits question.
+export type AdvancedYesNoFormAnswer =
+    | "yes"
+    | "no"
+    | "excluded"
+    | null;
 
-// ADDITIONAL FACTORS
+// ADDITIONAL FACTOR IMPACT
 
+// Neutral is temporarily retained for the existing form.
+// It will be removed during the Additional Factors redesign.
 export type AdvancedFactorImpact =
     | "positive"
     | "negative"
-    | "neutral";
+
+export type AdvancedFactorFormImpact =
+    | AdvancedFactorImpact
+    | null;
 
 
 // ============================================
 // FORM ANSWER TYPES
 // ============================================
 
-// Numeric fields while the user is typing.
-// Empty string means unanswered.
-export type AdvancedFormNumericAnswer =
-    | string
-    | AdvancedAnswerState;
+// Financial values while the user is typing.
+// Empty strings are allowed in the form.
+// Validation will convert optional empty values to zero.
 
+export type AdvancedFormNumericAnswer = string;
 
 // ============================================
 // PERSONALISATION FORM VALUES
@@ -79,13 +92,12 @@ export type AdvancedPersonalisationFormValues = {
 
     currency: CurrencyCode;
 
-    // Empty string means no financial target.
+    // Required. Must be greater than zero after validation.
     minimumHourlyEarnings: string;
 };
 
 
-
-/// ============================================
+// ============================================
 // PERSONALISATION PREFERENCES
 // ============================================
 
@@ -111,9 +123,9 @@ export type AdvancedEvaluationPreferences = {
     // ISO 4217 currency code.
     currency: CurrencyCode;
 
-    // Minimum acceptable effective net earnings per hour.
-    // Null means the user hasn't provided a target.
-    minimumHourlyEarnings: number | null;
+    // Required minimum acceptable net earnings per hour.
+    // Always a positive number after validation.
+    minimumHourlyEarnings: number;
 
     // Calculated from mainGoal.
     // The three weights must total 100.
@@ -125,14 +137,8 @@ export type AdvancedEvaluationPreferences = {
 // CUSTOM FINANCIAL ENTRIES
 // ============================================
 
-// Custom income and expense entries use currency values.
-// N/A is not necessary because entries can be removed.
-
-export type AdvancedCustomNumericAnswer = Exclude<
-    AdvancedNumericAnswer,
-    "notApplicable"
->;
-
+// Custom financial entries use numeric values after validation.
+// Entries can be removed instead of marked as N/A.
 
 export type AdvancedCustomIncomeEntry = {
     id: string;
@@ -140,19 +146,18 @@ export type AdvancedCustomIncomeEntry = {
     amount: AdvancedCustomNumericAnswer;
 };
 
-
 export type AdvancedCustomExpenseEntry = {
     id: string;
     name: string;
     amount: AdvancedCustomNumericAnswer;
 };
 
-
 export type AdvancedCustomTimeEntry = {
     id: string;
     name: string;
     hours: AdvancedCustomNumericAnswer;
 };
+
 
 // ============================================
 // FINANCIAL — INCOME
@@ -162,12 +167,14 @@ export type AdvancedIncomeInput = {
     // Required. Zero is allowed.
     baseSalaryAfterTax: number;
 
+    // Optional form values become zero after validation.
     bonuses: AdvancedNumericAnswer;
 
     tipsAndCommissions: AdvancedNumericAnswer;
 
     customIncome: AdvancedCustomIncomeEntry[];
 };
+
 
 // ============================================
 // FINANCIAL — EXPENSES
@@ -184,6 +191,7 @@ export type AdvancedExpensesInput = {
 
     customExpenses: AdvancedCustomExpenseEntry[];
 };
+
 
 // ============================================
 // FINANCIAL — TIME
@@ -205,6 +213,7 @@ export type AdvancedTimeInput = {
     customTime: AdvancedCustomTimeEntry[];
 };
 
+
 // ============================================
 // COMPLETE FINANCIAL INPUT
 // ============================================
@@ -220,7 +229,6 @@ export type AdvancedFinancialInput = {
 };
 
 
-
 // ============================================
 // CAREER INPUT
 // ============================================
@@ -231,7 +239,7 @@ export type AdvancedCareerInput = {
     networking: AdvancedRatingAnswer;
 
     // Yes = 100, No = 0.
-    // N/A and Unknown are excluded from scoring.
+    // Null means excluded or unanswered.
     academicCredits: AdvancedYesNoAnswer;
 
     curriculumRelevance: AdvancedRatingAnswer;
@@ -242,81 +250,57 @@ export type AdvancedCareerInput = {
 // SATISFACTION INPUT
 // ============================================
 
-// Rating or Unknown, but not N/A.
-export type AdvancedSatisfactionRatingAnswer = Exclude<
-    AdvancedRatingAnswer,
-    "notApplicable"
->;
-
+export type AdvancedSatisfactionRatingAnswer =
+    AdvancedRatingAnswer;
 
 export type AdvancedSatisfactionInput = {
-    // N/A is allowed.
-    colleagues: AdvancedRatingAnswer;
+    colleagues: AdvancedSatisfactionRatingAnswer;
 
-    // N/A is allowed.
-    management: AdvancedRatingAnswer;
+    management: AdvancedSatisfactionRatingAnswer;
 
-    // Only rating, Unknown or unanswered.
     workLifeBalance: AdvancedSatisfactionRatingAnswer;
 
-    // Only rating, Unknown or unanswered.
     stressManageability: AdvancedSatisfactionRatingAnswer;
 };
+
 
 
  // ============================================
 // ADDITIONAL FACTOR ANSWERS
 // ============================================
 
-export type AdvancedAdditionalFactorAnswer<T> =
+// Validated answer: a value and an explicitly selected impact.
+export type AdvancedAdditionalFactorAnswer<T> = {
+    value: T;
+    impact: AdvancedFactorImpact;
+} | null;
+
+
+// Form answer: also supports an explicit exclusion.
+// Impact can remain null until the user selects Positive or Negative.
+export type AdvancedAdditionalFactorFormAnswer<T> =
     | {
         value: T;
-        impact: AdvancedFactorImpact;
+        impact: AdvancedFactorFormImpact;
     }
-    | {
-        value: "unknown";
-    }
+    | "excluded"
     | null;
-
 
 
 // ============================================
 // ADDITIONAL FACTOR OPTIONS
 // ============================================
 
-// Parental leave, pension and health insurance.
-
 export type AdvancedAdditionalYesNoValue =
     | "yes"
     | "no";
 
 
-// Free meals / accommodation.
-
-export type AdvancedMealsAccommodation =
-    | "meals"
-    | "accommodation"
-    | "both"
-    | "neither";
-
-
-// Relocation.
-
-export type AdvancedRelocation =
-    | "no"
+export type AdvancedRelocationAssistance =
+    | "none"
     | "temporary"
     | "permanent";
 
-
-// Working arrangement.
-
-export type AdvancedWorkingArrangement =
-    | "onSite"
-    | "hybrid"
-    | "remote";
-
-
-// Contract stability.
 
 export type AdvancedContractStability =
     | "permanent"
@@ -331,14 +315,10 @@ export type AdvancedContractStability =
 
 export type AdvancedCustomFactor = {
     id: string;
-
     name: string;
-
     impact: AdvancedFactorImpact;
-
     description?: string;
 };
-
 
 
 // ============================================
@@ -350,35 +330,29 @@ export type AdvancedAdditionalFactorsInput = {
     // Number of paid holiday days per year.
     paidHolidays: AdvancedAdditionalFactorAnswer<number>;
 
-    parentalLeave: AdvancedAdditionalFactorAnswer<
-        AdvancedAdditionalYesNoValue
-    >;
-
-    pensionContribution: AdvancedAdditionalFactorAnswer<
-        AdvancedAdditionalYesNoValue
-    >;
+    // Employer pension contribution as a percentage.
+    pensionContribution: AdvancedAdditionalFactorAnswer<number>;
 
     healthInsurance: AdvancedAdditionalFactorAnswer<
         AdvancedAdditionalYesNoValue
     >;
 
-    mealsAccommodation: AdvancedAdditionalFactorAnswer<
-        AdvancedMealsAccommodation
+    meals: AdvancedAdditionalFactorAnswer<
+        AdvancedAdditionalYesNoValue
     >;
 
-    relocation: AdvancedAdditionalFactorAnswer<
-        AdvancedRelocation
+    accommodation: AdvancedAdditionalFactorAnswer<
+        AdvancedAdditionalYesNoValue
     >;
 
-    workingArrangement: AdvancedAdditionalFactorAnswer<
-        AdvancedWorkingArrangement
+    relocationAssistance: AdvancedAdditionalFactorAnswer<
+        AdvancedRelocationAssistance
     >;
 
     contractStability: AdvancedAdditionalFactorAnswer<
         AdvancedContractStability
     >;
 
-    // User-created factors.
     customFactors: AdvancedCustomFactor[];
 };
 
@@ -389,12 +363,11 @@ export type AdvancedAdditionalFactorsInput = {
 
 export type AdvancedPredefinedAdditionalFactorKey =
     | "paidHolidays"
-    | "parentalLeave"
     | "pensionContribution"
     | "healthInsurance"
-    | "mealsAccommodation"
-    | "relocation"
-    | "workingArrangement"
+    | "meals"
+    | "accommodation"
+    | "relocationAssistance"
     | "contractStability";
 
 
@@ -414,24 +387,14 @@ export type AdvancedAdditionalFactorSummaryItem = {
 };
 
 
-export type AdvancedUnknownAdditionalFactor = {
-    key: AdvancedPredefinedAdditionalFactorKey;
-};
-
-
 export type AdvancedAdditionalFactorsSummary = {
     positive: AdvancedAdditionalFactorSummaryItem[];
-
     negative: AdvancedAdditionalFactorSummaryItem[];
-
-    neutral: AdvancedAdditionalFactorSummaryItem[];
-
-    unknown: AdvancedUnknownAdditionalFactor[];
 };
 
 
 
-/// ============================================
+// ============================================
 // COMPLETE ADVANCED EVALUATION INPUT
 // ============================================
 
@@ -444,9 +407,9 @@ export type AdvancedEvaluationInput = {
     career: AdvancedCareerInput;
     satisfaction: AdvancedSatisfactionInput;
 
-    // Entire section can be skipped.
-    // Null means the user skipped it.
-    additionalFactors: AdvancedAdditionalFactorsInput | null;
+    // Temporarily nullable until the Additional Factors
+    // form is redesigned in Phase 4.
+    additionalFactors: AdvancedAdditionalFactorsInput;
 };
 
 
@@ -522,63 +485,74 @@ export type AdvancedCustomTimeFormEntry = {
 // CAREER AND SATISFACTION FORM VALUES
 // ============================================
 
-export type AdvancedCareerFormValues = AdvancedCareerInput;
+// These form types temporarily retain the old answer states
+// until the rating controls are updated.
 
-export type AdvancedSatisfactionFormValues =
-    AdvancedSatisfactionInput;
+export type AdvancedCareerFormValues = {
+    skillDevelopment: AdvancedRatingFormAnswer;
+
+    networking: AdvancedRatingFormAnswer;
+
+    academicCredits: AdvancedYesNoFormAnswer;
+
+    curriculumRelevance: AdvancedRatingFormAnswer;
+};
+
+export type AdvancedSatisfactionFormValues = {
+    colleagues: AdvancedRatingFormAnswer;
+
+    management: AdvancedRatingFormAnswer;
+
+    workLifeBalance: AdvancedRatingFormAnswer;
+
+    stressManageability: AdvancedRatingFormAnswer;
+};
 
 
-// ============================================
+
+ // ============================================
 // ADDITIONAL FACTORS FORM VALUES
 // ============================================
 
 export type AdvancedPaidHolidaysFormAnswer =
-    | {
-        value: string;
-        impact: AdvancedFactorImpact;
-    }
-    | {
-        value: "unknown";
-    }
-    | null;
+    AdvancedAdditionalFactorFormAnswer<string>;
+
+
+export type AdvancedPensionContributionFormAnswer =
+    AdvancedAdditionalFactorFormAnswer<string>;
 
 
 export type AdvancedCustomFactorFormValue = {
     id: string;
     name: string;
-    impact: AdvancedFactorImpact;
+    impact: AdvancedFactorFormImpact;
     description: string;
 };
 
 
 export type AdvancedAdditionalFactorsFormValues = {
+
     paidHolidays: AdvancedPaidHolidaysFormAnswer;
 
-    parentalLeave: AdvancedAdditionalFactorAnswer<
+    pensionContribution: AdvancedPensionContributionFormAnswer;
+
+    healthInsurance: AdvancedAdditionalFactorFormAnswer<
         AdvancedAdditionalYesNoValue
     >;
 
-    pensionContribution: AdvancedAdditionalFactorAnswer<
+    meals: AdvancedAdditionalFactorFormAnswer<
         AdvancedAdditionalYesNoValue
     >;
 
-    healthInsurance: AdvancedAdditionalFactorAnswer<
+    accommodation: AdvancedAdditionalFactorFormAnswer<
         AdvancedAdditionalYesNoValue
     >;
 
-    mealsAccommodation: AdvancedAdditionalFactorAnswer<
-        AdvancedMealsAccommodation
+    relocationAssistance: AdvancedAdditionalFactorFormAnswer<
+        AdvancedRelocationAssistance
     >;
 
-    relocation: AdvancedAdditionalFactorAnswer<
-        AdvancedRelocation
-    >;
-
-    workingArrangement: AdvancedAdditionalFactorAnswer<
-        AdvancedWorkingArrangement
-    >;
-
-    contractStability: AdvancedAdditionalFactorAnswer<
+    contractStability: AdvancedAdditionalFactorFormAnswer<
         AdvancedContractStability
     >;
 
@@ -599,7 +573,7 @@ export type AdvancedEvaluationFormValues = {
 
     satisfaction: AdvancedSatisfactionFormValues;
 
-    additionalFactors: AdvancedAdditionalFactorsFormValues | null;
+    additionalFactors: AdvancedAdditionalFactorsFormValues;
 };
 
 
@@ -618,37 +592,32 @@ export type AdvancedEvaluationFormOutput = Omit<
 };
 
 
-
 // ============================================
 // FINANCIAL AREA RESULT
 // ============================================
 
 export type AdvancedFinancialAreaResult = {
     // Total income after tax, including custom income.
-    // Null when any required financial input is unknown or unanswered.
-    totalIncomeAfterTax: number | null;
+    totalIncomeAfterTax: number;
 
     // Total job-related expenses, including custom expenses.
-    // Null when any expense input is unknown or unanswered.
-    totalJobExpenses: number | null;
+    totalJobExpenses: number;
 
     // Income after tax minus job-related expenses.
-    netEarningsAfterJobExpenses: number | null;
+    netEarningsAfterJobExpenses: number;
 
     // Total committed hours, including custom time.
-    // Null when any time input is unknown or unanswered.
-    totalCommittedHours: number | null;
+    // Must be greater than zero for a valid evaluation.
+    totalCommittedHours: number;
 
     // Net earnings divided by total committed hours.
-    effectiveHourlyEarnings: number | null;
+    effectiveHourlyEarnings: number;
 
     // Score from 0 to 100.
-    // Null when the target or financial calculation is unavailable.
-    financialScore: number | null;
+    financialScore: number;
 
     // Whether the minimum hourly earnings target was reached.
-    // Null when the target or financial calculation is unavailable.
-    financialRequirementMet: boolean | null;
+    financialRequirementMet: boolean;
 };
 
 
@@ -658,11 +627,11 @@ export type AdvancedFinancialAreaResult = {
 
 export type AdvancedScoredAreaResult = {
     // Normalised score from 0 to 100.
-    // Null when no applicable answers are available.
+    // Null when fewer than two criteria are scored.
     score: number | null;
 
     // Number of criteria included in the calculation.
-    // N/A, Unknown and unanswered criteria are excluded.
+    // At least two are required for a valid section score.
     scoredCriteria: number;
 };
 
@@ -675,7 +644,6 @@ export type AdvancedCareerAreaResult =
 
 export type AdvancedSatisfactionAreaResult =
     AdvancedScoredAreaResult;
-
 
 
 // ============================================
@@ -691,7 +659,6 @@ export type AdvancedEvaluationAreaResults = {
 };
 
 
-
 // ============================================
 // OVERALL VERDICT
 // ============================================
@@ -702,7 +669,6 @@ export type AdvancedEvaluationVerdict =
     | "mixed"
     | "worthIt"
     | "definitelyWorthIt";
-
 
 
 // ============================================
@@ -718,11 +684,12 @@ export type AdvancedEvaluationResult = {
     areaResults: AdvancedEvaluationAreaResults;
 
     // Final weighted score from 0 to 100.
-    // Null when a positively weighted area has no valid score.
+    // Null when Career or Satisfaction has insufficient answers.
     overallScore: number | null;
 
     // Final verdict.
-    // Null when an overall score cannot be calculated.
+    // Null when an overall score cannot be calculated,
+    // unless the financial threshold override applies.
     verdict: AdvancedEvaluationVerdict | null;
 
     // Date and time of the completed evaluation.

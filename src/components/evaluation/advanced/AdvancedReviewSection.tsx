@@ -21,9 +21,9 @@ import {
 import type {
     AdvancedAdditionalFactorAnswer,
     AdvancedEvaluationFormValues,
-    AdvancedRatingAnswer,
-    AdvancedYesNoAnswer,
     AdvancedFactorImpact,
+    AdvancedRatingFormAnswer,
+    AdvancedYesNoFormAnswer,
 } from "@/types/advancedEvaluation";
 
 
@@ -185,6 +185,8 @@ export default function AdvancedReviewSection({
     const notApplicableLabel =
         t("advanced.review.notApplicable");
 
+    const notRelevantLabel = t("advanced.career.answerStates.notRelevant",{ defaultValue: "Not relevant" });
+
 
     function formatAmount(value: string): string {
 
@@ -226,30 +228,26 @@ export default function AdvancedReviewSection({
     }
 
 
-    function formatRating(value: AdvancedRatingAnswer): string {
+    function formatRating(value: AdvancedRatingFormAnswer): string {
 
-        if (value === null) return notProvided;
+    if (value === null) return notProvided;
 
-        if (value === "unknown") return unknownLabel;
+    if (value === "excluded") return notRelevantLabel;
 
-        if (value === "notApplicable") {
-            return notApplicableLabel;
-        }
-
-        return `${value}/5`;
+    return `${value}/5`;
     }
 
 
-    function formatAcademicCredits(
-        value: AdvancedYesNoAnswer
-    ): string {
+    function formatAcademicCredits(value: AdvancedYesNoFormAnswer): string {
 
-        if (value === null) return notProvided;
+    if (value === null) return notProvided;
 
-        return t(
-            `advanced.career.questions.academicCredits.options.${value}`
-        );
-    }
+    if (value === "excluded") return notRelevantLabel;
+
+    return t(
+        `advanced.career.questions.academicCredits.options.${value}`
+    );
+}
 
 
     function formatImpact(impact: AdvancedFactorImpact): string {
