@@ -19,11 +19,12 @@ import {
 } from "@/theme";
 
 import type {
-    AdvancedAdditionalFactorAnswer,
     AdvancedEvaluationFormValues,
     AdvancedFactorImpact,
+    AdvancedFactorFormImpact,
+    AdvancedAdditionalFactorFormAnswer,
     AdvancedRatingFormAnswer,
-    AdvancedYesNoFormAnswer,
+    AdvancedYesNoFormAnswer
 } from "@/types/advancedEvaluation";
 
 
@@ -250,23 +251,43 @@ export default function AdvancedReviewSection({
 }
 
 
+
     function formatImpact(impact: AdvancedFactorImpact): string {
+    return t(`advanced.additionalFactors.impacts.${impact}`);
+}
 
-        return t(`advanced.additionalFactors.impacts.${impact}`);
+
+function formatFactorAnswer<T extends string>(
+    answer: AdvancedAdditionalFactorFormAnswer<T>,
+    formatValue: (value: T) => string
+): string {
+
+    if (answer === null) {
+        return notProvided;
     }
 
-
-    function formatFactorAnswer<T extends string>(
-        answer: AdvancedAdditionalFactorAnswer<T>,
-        formatValue: (value: T) => string
-    ): string {
-
-        if (answer === null) return notProvided;
-
-        if (!("impact" in answer)) return unknownLabel;
-
-        return `${formatValue(answer.value)} · ${formatImpact(answer.impact)}`;
+    if (answer === "excluded") {
+        return notRelevantLabel;
     }
+
+    const impact = answer.impact === null
+        ? notProvided
+        : formatImpact(answer.impact);
+
+    return `${formatValue(answer.value)} · ${impact}`;
+}
+
+
+function formatNumericFactorAnswer(
+    answer: AdvancedAdditionalFactorFormAnswer<string>,
+    unit: string
+): string {
+
+    return formatFactorAnswer(
+        answer,
+        (value) => `${value} ${unit}`
+    );
+}
 
 
     // ========================================
@@ -498,130 +519,124 @@ export default function AdvancedReviewSection({
 
 
             {/* ================================== */}
-            {/* ADDITIONAL FACTORS */}
-            {/* ================================== */}
+{/* ADDITIONAL FACTORS */}
+{/* ================================== */}
 
-            <ReviewCard
-                title={t("advanced.additionalFactors.title")}
-                editLabel={t("advanced.review.edit")}
-                onEdit={() => onEdit(3)}
-            >
+<ReviewCard
+    title={t("advanced.additionalFactors.title")}
+    editLabel={t("advanced.review.edit")}
+    onEdit={() => onEdit(3)}
+>
 
-                {additionalFactors === null ? (
+    {/* Paid holidays */}
 
-                    <AppText color="muted">
-                        {t("advanced.additionalFactors.skipped")}
-                    </AppText>
-
-                ) : (
-
-                    <>
-
-                        <ReviewRow
-                            label={t("advanced.additionalFactors.questions.paidHolidays.title")}
-                            value={
-                                additionalFactors.paidHolidays === null
-                                    ? notProvided
-                                    : additionalFactors.paidHolidays.value === "unknown"
-                                        ? unknownLabel
-                                        : "impact" in additionalFactors.paidHolidays
-                                            ? `${additionalFactors.paidHolidays.value} days · ${formatImpact(additionalFactors.paidHolidays.impact)}`
-                                            : notProvided
-                            }
-                        />
+    <ReviewRow
+        label={t("advanced.additionalFactors.questions.paidHolidays.title")}
+        value={formatNumericFactorAnswer(
+            additionalFactors.paidHolidays,
+            "days"
+        )}
+    />
 
 
-                        <ReviewRow
-                            label={t("advanced.additionalFactors.questions.parentalLeave.title")}
-                            value={formatFactorAnswer(
-                                additionalFactors.parentalLeave,
-                                (value) => t(`advanced.additionalFactors.options.${value}`)
-                            )}
-                        />
+    {/* Pension contribution */}
+
+    <ReviewRow
+        label={t("advanced.additionalFactors.questions.pensionContribution.title")}
+        value={formatNumericFactorAnswer(
+            additionalFactors.pensionContribution,
+            "%"
+        )}
+    />
 
 
-                        <ReviewRow
-                            label={t("advanced.additionalFactors.questions.pensionContribution.title")}
-                            value={formatFactorAnswer(
-                                additionalFactors.pensionContribution,
-                                (value) => t(`advanced.additionalFactors.options.${value}`)
-                            )}
-                        />
+    {/* Health insurance */}
+
+    <ReviewRow
+        label={t("advanced.additionalFactors.questions.healthInsurance.title")}
+        value={formatFactorAnswer(
+            additionalFactors.healthInsurance,
+            (value) => t(`advanced.additionalFactors.options.${value}`)
+        )}
+    />
 
 
-                        <ReviewRow
-                            label={t("advanced.additionalFactors.questions.healthInsurance.title")}
-                            value={formatFactorAnswer(
-                                additionalFactors.healthInsurance,
-                                (value) => t(`advanced.additionalFactors.options.${value}`)
-                            )}
-                        />
+    {/* Meals */}
+
+    <ReviewRow
+        label={t("advanced.additionalFactors.questions.meals.title")}
+        value={formatFactorAnswer(
+            additionalFactors.meals,
+            (value) => t(`advanced.additionalFactors.options.${value}`)
+        )}
+    />
 
 
-                        <ReviewRow
-                            label={t("advanced.additionalFactors.questions.mealsAccommodation.title")}
-                            value={formatFactorAnswer(
-                                additionalFactors.mealsAccommodation,
-                                (value) => t(`advanced.additionalFactors.options.${value}`)
-                            )}
-                        />
+    {/* Accommodation */}
+
+    <ReviewRow
+        label={t("advanced.additionalFactors.questions.accommodation.title")}
+        value={formatFactorAnswer(
+            additionalFactors.accommodation,
+            (value) => t(`advanced.additionalFactors.options.${value}`)
+        )}
+    />
 
 
-                        <ReviewRow
-                            label={t("advanced.additionalFactors.questions.relocation.title")}
-                            value={formatFactorAnswer(
-                                additionalFactors.relocation,
-                                (value) => t(`advanced.additionalFactors.options.${value}`)
-                            )}
-                        />
+    {/* Relocation assistance */}
+
+    <ReviewRow
+        label={t("advanced.additionalFactors.questions.relocationAssistance.title")}
+        value={formatFactorAnswer(
+            additionalFactors.relocationAssistance,
+            (value) => t(`advanced.additionalFactors.options.${value}`)
+        )}
+    />
 
 
-                        <ReviewRow
-                            label={t("advanced.additionalFactors.questions.workingArrangement.title")}
-                            value={formatFactorAnswer(
-                                additionalFactors.workingArrangement,
-                                (value) => t(`advanced.additionalFactors.options.${value}`)
-                            )}
-                        />
+    {/* Contract stability */}
+
+    <ReviewRow
+        label={t("advanced.additionalFactors.questions.contractStability.title")}
+        value={formatFactorAnswer(
+            additionalFactors.contractStability,
+            (value) => t(`advanced.additionalFactors.options.${value}`)
+        )}
+    />
 
 
-                        <ReviewRow
-                            label={t("advanced.additionalFactors.questions.contractStability.title")}
-                            value={formatFactorAnswer(
-                                additionalFactors.contractStability,
-                                (value) => t(`advanced.additionalFactors.options.${value}`)
-                            )}
-                        />
+    {/* Custom factors */}
 
+    {additionalFactors.customFactors.map((factor) => (
 
-                        {additionalFactors.customFactors.map((factor) => (
-                            <View
-                                key={factor.id}
-                                className="gap-1 py-1"
-                            >
+        <View
+            key={factor.id}
+            className="gap-1 py-1"
+        >
 
-                                <ReviewRow
-                                    label={factor.name}
-                                    value={formatImpact(factor.impact)}
-                                />
+            <ReviewRow
+                label={factor.name}
+                value={
+                    factor.impact === null
+                        ? notProvided
+                        : formatImpact(factor.impact)
+                }
+            />
 
-                                {!!factor.description.trim() && (
-                                    <AppText
-                                        variant="caption"
-                                        color="muted"
-                                    >
-                                        {factor.description}
-                                    </AppText>
-                                )}
+            {!!factor.description.trim() && (
+                <AppText
+                    variant="caption"
+                    color="muted"
+                >
+                    {factor.description}
+                </AppText>
+            )}
 
-                            </View>
-                        ))}
+        </View>
 
-                    </>
+    ))}
 
-                )}
-
-            </ReviewCard>
+</ReviewCard>
 
         </View>
     );

@@ -57,7 +57,16 @@ function createValidValues(): z.input<typeof advancedEvaluationSchema>  {
             stressManageability: null,
         },
 
-        additionalFactors: null,
+        additionalFactors: {
+    paidHolidays: null,
+    pensionContribution: null,
+    healthInsurance: null,
+    meals: null,
+    accommodation: null,
+    relocationAssistance: null,
+    contractStability: null,
+    customFactors: [],
+},
     };
 }
 
@@ -104,7 +113,16 @@ describe("advancedEvaluationSchema", () => {
 
         if (!result.success) return;
 
-        expect(result.data.additionalFactors).toBeNull();
+        expect(result.data.additionalFactors).toEqual({
+    paidHolidays: null,
+    pensionContribution: null,
+    healthInsurance: null,
+    meals: null,
+    accommodation: null,
+    relocationAssistance: null,
+    contractStability: null,
+    customFactors: [],
+});
     });
 
 });
@@ -192,15 +210,16 @@ describe("financial validation", () => {
     });
 
 
-    it("temporarily converts existing N/A financial values to zero", () => {
-        const input = createValidValues();
+    it("rejects legacy N/A financial values", () => {
+    const input = createValidValues();
 
-        input.financial.income.bonuses = "notApplicable";
+    input.financial.income.bonuses = "notApplicable";
 
-        const result = advancedEvaluationSchema.parse(input);
-
-        expect(result.financial.income.bonuses).toBe(0);
-    });
+    expectInvalidAt(
+        input,
+        "financial.income.bonuses"
+    );
+});
 
 
     it("rejects unknown financial values", () => {
@@ -429,4 +448,25 @@ describe("Satisfaction validation", () => {
         expectInvalidAt(input, "satisfaction.colleagues");
     });
 
+});
+
+it("accepts an entirely empty Additional Factors section", () => {
+    const result = advancedEvaluationSchema.safeParse(
+        createValidValues()
+    );
+
+    expect(result.success).toBe(true);
+
+    if (!result.success) return;
+
+    expect(result.data.additionalFactors).toEqual({
+        paidHolidays: null,
+        pensionContribution: null,
+        healthInsurance: null,
+        meals: null,
+        accommodation: null,
+        relocationAssistance: null,
+        contractStability: null,
+        customFactors: [],
+    });
 });

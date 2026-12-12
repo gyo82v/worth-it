@@ -206,14 +206,10 @@ function AdditionalFactorGroup({
     title,
     impact,
     items,
-    currency,
 }: {
     title: string;
-    impact: AdvancedFactorImpact | "unknown";
-    items: AdvancedAdditionalFactorSummaryItem[] | {
-        key: string;
-    }[];
-    currency: string;
+    impact: AdvancedFactorImpact;
+    items: AdvancedAdditionalFactorSummaryItem[];
 }) {
     const { t } = useTranslation("evaluation");
     const { theme } = useTheme();
@@ -223,15 +219,11 @@ function AdditionalFactorGroup({
     const icons = {
         positive: "add-circle-outline",
         negative: "remove-circle-outline",
-        neutral: "ellipse-outline",
-        unknown: "help-circle-outline",
     } as const;
 
     return (
         <View className="gap-2">
-
             <View className="flex-row items-center gap-2">
-
                 <Ionicons
                     name={icons[impact]}
                     size={18}
@@ -241,31 +233,9 @@ function AdditionalFactorGroup({
                 <AppText variant="label">
                     {title}
                 </AppText>
-
             </View>
 
-
-            {items.map((item, index) => {
-
-                if (impact === "unknown") {
-
-                    const unknownItem = item as { key: string };
-
-                    return (
-                        <ResultMetric
-                            key={`${unknownItem.key}-${index}`}
-                            label={t(
-                                `advanced.additionalFactors.questions.${unknownItem.key}.title`
-                            )}
-                            value={t("advanced.results.unknown")}
-                        />
-                    );
-                }
-
-
-                const factor =
-                    item as AdvancedAdditionalFactorSummaryItem;
-
+            {items.map((factor) => {
                 const label = factor.key === "custom"
                     ? String(factor.value)
                     : t(
@@ -276,6 +246,8 @@ function AdditionalFactorGroup({
 
                 if (factor.key === "paidHolidays") {
                     value = `${formatNumber(Number(factor.value))} ${t("advanced.results.daysPerYear")}`;
+                } else if (factor.key === "pensionContribution") {
+                    value = `${formatNumber(Number(factor.value))}%`;
                 } else if (factor.key === "custom") {
                     value = t(
                         `advanced.additionalFactors.impacts.${factor.impact}`
@@ -291,7 +263,6 @@ function AdditionalFactorGroup({
                         key={factor.id}
                         className="gap-1"
                     >
-
                         <ResultMetric
                             label={label}
                             value={value}
@@ -305,11 +276,9 @@ function AdditionalFactorGroup({
                                 {factor.description}
                             </AppText>
                         )}
-
                     </View>
                 );
             })}
-
         </View>
     );
 }
@@ -354,8 +323,7 @@ export default function AdvancedResults() {
 
     const { financial, career, satisfaction } = areaResults;
 
-    const { currency, mainGoal, weights, minimumHourlyEarnings } =
-        input.personalisation;
+    const { currency, mainGoal, minimumHourlyEarnings } = input.personalisation;
 
 
     const financialTargetStatus =
@@ -454,6 +422,11 @@ export default function AdvancedResults() {
                             ? t("advanced.results.scoreUnavailable")
                             : t("advanced.results.verdictDescription")}
                     </AppText>
+
+                    <ResultMetric
+                       label={t("advanced.results.mainPriority")}
+                       value={t(`advanced.setup.goals.${mainGoal}`)}
+                    />
 
                 </View>
 
@@ -610,37 +583,6 @@ export default function AdvancedResults() {
 
 
                 {/* ================================== */}
-                {/* WEIGHTS */}
-                {/* ================================== */}
-
-                <ResultCard
-                    title={t("advanced.results.priorityBreakdown")}
-                >
-
-                    <ResultMetric
-                        label={t("advanced.results.areas.financial")}
-                        value={`${weights.financial}%`}
-                    />
-
-                    <ResultMetric
-                        label={t("advanced.results.areas.career")}
-                        value={`${weights.career}%`}
-                    />
-
-                    <ResultMetric
-                        label={t("advanced.results.areas.satisfaction")}
-                        value={`${weights.satisfaction}%`}
-                    />
-
-                    <ResultMetric
-                        label={t("advanced.results.mainPriority")}
-                        value={t(`advanced.setup.goals.${mainGoal}`)}
-                    />
-
-                </ResultCard>
-
-
-                {/* ================================== */}
                 {/* ADDITIONAL FACTORS */}
                 {/* ================================== */}
 
@@ -648,59 +590,29 @@ export default function AdvancedResults() {
                     title={t("advanced.results.additionalFactors")}
                 >
 
-                    {additionalSummary === null ? (
+                    {additionalSummary === null ||
+(
+    additionalSummary.positive.length === 0 &&
+    additionalSummary.negative.length === 0
+) ? (
+    <AppText color="muted">
+        {t("advanced.results.noAdditionalFactors")}
+    </AppText>
+) : (
+    <View className="gap-4">
+        <AdditionalFactorGroup
+            title={t("advanced.additionalFactors.impacts.positive")}
+            impact="positive"
+            items={additionalSummary.positive}
+        />
 
-                        <AppText color="muted">
-                            {t("advanced.additionalFactors.skipped")}
-                        </AppText>
-
-                    ) : (
-
-                        <View className="gap-4">
-
-                            <AdditionalFactorGroup
-                                title={t("advanced.additionalFactors.impacts.positive")}
-                                impact="positive"
-                                items={additionalSummary.positive}
-                                currency={currency}
-                            />
-
-                            <AdditionalFactorGroup
-                                title={t("advanced.additionalFactors.impacts.negative")}
-                                impact="negative"
-                                items={additionalSummary.negative}
-                                currency={currency}
-                            />
-
-                            <AdditionalFactorGroup
-                                title={t("advanced.additionalFactors.impacts.neutral")}
-                                impact="neutral"
-                                items={additionalSummary.neutral}
-                                currency={currency}
-                            />
-
-                            <AdditionalFactorGroup
-                                title={t("advanced.results.unknownFactors")}
-                                impact="unknown"
-                                items={additionalSummary.unknown}
-                                currency={currency}
-                            />
-
-                            {(
-                                additionalSummary.positive.length === 0 &&
-                                additionalSummary.negative.length === 0 &&
-                                additionalSummary.neutral.length === 0 &&
-                                additionalSummary.unknown.length === 0
-                            ) && (
-                                <AppText color="muted">
-                                    {t("advanced.results.noAdditionalFactors")}
-                                </AppText>
-                            )}
-
-                        </View>
-
-                    )}
-
+        <AdditionalFactorGroup
+            title={t("advanced.additionalFactors.impacts.negative")}
+            impact="negative"
+            items={additionalSummary.negative}
+        />
+    </View>
+)}
                 </ResultCard>
 
 

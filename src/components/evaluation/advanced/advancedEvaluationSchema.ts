@@ -4,6 +4,7 @@ import type {
     AdvancedPersonalisationFormValues,
 } from "@/types/advancedEvaluation";
 
+
 // ============================================
 // SHARED VALIDATION
 // ============================================
@@ -32,7 +33,6 @@ const ratingSchema = z.union([
 const impactSchema = z.enum([
     "positive",
     "negative",
-    "neutral",
 ]);
 
 
@@ -54,44 +54,15 @@ const requiredNumberSchema = z.string()
 
 // Optional financial number.
 // Empty string = zero.
-// Temporary compatibility: N/A = zero.
-// Unknown is rejected.
 const optionalNumericAnswerSchema = z.string()
     .trim()
-    .superRefine((value, ctx) => {
-
-        if (value === "unknown") {
-            ctx.addIssue({
-                code: "custom",
-                message: "invalidAmount",
-            });
-
-            return;
-        }
-
-        if (
-            value !== "" &&
-            value !== "notApplicable" &&
-            !isValidDecimal(value)
-        ) {
-            ctx.addIssue({
-                code: "custom",
-                message: "invalidAmount",
-            });
-        }
-    })
-    .transform((value) => {
-
-        if (
-            value === "" ||
-            value === "notApplicable" ||
-            value === "unknown"
-        ) {
-            return 0;
-        }
-
-        return parseDecimal(value);
-    });
+    .refine(
+        (value) => value === "" || isValidDecimal(value),
+        { message: "invalidAmount" }
+    )
+    .transform((value) =>
+        value === "" ? 0 : parseDecimal(value)
+    );
 
 
 // Custom financial entries must be completed.
@@ -219,7 +190,6 @@ const financialSchema = z.object({
 
 }).superRefine((financial, ctx) => {
 
-    // All optional time values have already been converted to numbers.
     const customTimeHours = financial.time.customTime.reduce(
         (total, entry) => total + entry.hours,
         0
@@ -233,7 +203,6 @@ const financialSchema = z.object({
         financial.time.trainingOutsideWork +
         customTimeHours;
 
-    // Total committed time must be greater than zero.
     if (totalCommittedHours <= 0) {
         ctx.addIssue({
             code: "custom",
@@ -242,7 +211,6 @@ const financialSchema = z.object({
         });
     }
 });
-
 
 
 // ============================================
@@ -343,123 +311,144 @@ const satisfactionSchema = z.object({
 });
 
 
-
 // ============================================
-// ADDITIONAL FACTORS
+// ADDITIONAL FACTORS — ANSWER HELPER
 // ============================================
 
-// Retained temporarily until Phase 4.
-const unknownFactorSchema = z.object({
-    value: z.literal("unknown"),
-});
+// Form input permits a null impact while the user is
+// selecting an answer. Successful validation requires
+// an explicit Positive or Negative impact.
+//
+// "excluded" is converted to null.
 
+function createAdditionalFactorAnswerSchema<
+    T extends z.ZodType
+>(valueSchema: T) {
 
-const paidHolidaysSchema = z.union([
-
-    z.object({
-        value: z.string()
-            .trim()
-            .refine(isValidDecimal, {
-                message: "invalidAmount",
-            })
-            .transform(parseDecimal),
-        impact: impactSchema,
-    }),
-
-    unknownFactorSchema,
-
-    z.null(),
-
-]);
-
-
-const yesNoFactorSchema = z.union([
-
-    z.object({
-        value: z.enum(["yes", "no"]),
-        impact: impactSchema,
-    }),
-
-    unknownFactorSchema,
-
-    z.null(),
-
-]);
-
-
-const mealsAccommodationSchema = z.union([
-
-    z.object({
-        value: z.enum([
-            "meals",
-            "accommodation",
-            "both",
-            "neither",
+    const answeredFactorSchema = z.object({
+        value: valueSchema,
+        impact: z.union([
+            impactSchema,
+            z.null(),
         ]),
-        impact: impactSchema,
-    }),
+    }).transform((answer, ctx) => {
 
-    unknownFactorSchema,
+        const parsedAnswer = answer as unknown as {
+            value: z.output<T>;
+            impact: z.output<typeof impactSchema> | null;
+        };
 
-    z.null(),
+        if (parsedAnswer.impact === null) {
+            ctx.addIssue({
+                code: "custom",
+                path: ["impact"],
+                message: "selectImpact",
+            });
 
+            return z.NEVER;
+        }
+
+        return {
+            value: parsedAnswer.value,
+            impact: parsedAnswer.impact,
+        };
+    });
+
+    return z.union([
+        answeredFactorSchema,
+        z.literal("excluded"),
+        z.null(),
+    ]).transform((answer) =>
+        answer === "excluded" ? null : answer
+    );
+}
+
+
+// ============================================
+// ADDITIONAL FACTORS — NUMERIC ANSWERS
+// ============================================
+
+const paidHolidaysValueSchema = z.string()
+    .trim()
+    .min(1, "required")
+    .refine(isValidDecimal, {
+        message: "invalidAmount",
+    })
+    .transform(parseDecimal);
+
+
+const pensionContributionValueSchema = z.string()
+    .trim()
+    .min(1, "required")
+    .refine(isValidDecimal, {
+        message: "invalidAmount",
+    })
+    .refine(
+        (value) => parseDecimal(value) <= 100,
+        { message: "maximumPercentage" }
+    )
+    .transform(parseDecimal);
+
+
+const paidHolidaysSchema =
+    createAdditionalFactorAnswerSchema(
+        paidHolidaysValueSchema
+    );
+
+
+const pensionContributionSchema =
+    createAdditionalFactorAnswerSchema(
+        pensionContributionValueSchema
+    );
+
+
+// ============================================
+// ADDITIONAL FACTORS — YES / NO
+// ============================================
+
+const yesNoValueSchema = z.enum([
+    "yes",
+    "no",
 ]);
 
+const yesNoFactorSchema =
+    createAdditionalFactorAnswerSchema(
+        yesNoValueSchema
+    );
 
-const relocationSchema = z.union([
 
-    z.object({
-        value: z.enum([
-            "no",
+// ============================================
+// ADDITIONAL FACTORS — RELOCATION
+// ============================================
+
+const relocationAssistanceSchema =
+    createAdditionalFactorAnswerSchema(
+        z.enum([
+            "none",
             "temporary",
             "permanent",
-        ]),
-        impact: impactSchema,
-    }),
-
-    unknownFactorSchema,
-
-    z.null(),
-
-]);
+        ])
+    );
 
 
-const workingArrangementSchema = z.union([
+// ============================================
+// ADDITIONAL FACTORS — CONTRACT STABILITY
+// ============================================
 
-    z.object({
-        value: z.enum([
-            "onSite",
-            "hybrid",
-            "remote",
-        ]),
-        impact: impactSchema,
-    }),
-
-    unknownFactorSchema,
-
-    z.null(),
-
-]);
-
-
-const contractStabilitySchema = z.union([
-
-    z.object({
-        value: z.enum([
+const contractStabilitySchema =
+    createAdditionalFactorAnswerSchema(
+        z.enum([
             "permanent",
             "fixedTerm",
             "temporarySeasonal",
             "selfEmployed",
-        ]),
-        impact: impactSchema,
-    }),
+        ])
+    );
 
-    unknownFactorSchema,
 
-    z.null(),
-
-]);
-
+// ============================================
+// CUSTOM ADDITIONAL FACTORS
+// ============================================
 
 const customFactorSchema = z.object({
 
@@ -467,36 +456,55 @@ const customFactorSchema = z.object({
 
     name: z.string().trim().min(1, "required"),
 
-    impact: impactSchema,
+    impact: z.union([
+        impactSchema,
+        z.null(),
+    ]),
 
     description: z.string(),
 
-}).transform(({ description, ...factor }) => {
+}).superRefine((factor, ctx) => {
+
+    if (factor.impact === null) {
+        ctx.addIssue({
+            code: "custom",
+            path: ["impact"],
+            message: "selectImpact",
+        });
+    }
+
+}).transform(({ description, impact, ...factor }) => {
 
     const trimmedDescription = description.trim();
 
-    return trimmedDescription
-        ? { ...factor, description: trimmedDescription }
-        : factor;
+    return {
+        ...factor,
+        impact: impact as "positive" | "negative",
+        ...(trimmedDescription && {
+            description: trimmedDescription,
+        }),
+    };
 
 });
 
+
+// ============================================
+// ADDITIONAL FACTORS
+// ============================================
 
 const additionalFactorsSchema = z.object({
 
     paidHolidays: paidHolidaysSchema,
 
-    parentalLeave: yesNoFactorSchema,
-
-    pensionContribution: yesNoFactorSchema,
+    pensionContribution: pensionContributionSchema,
 
     healthInsurance: yesNoFactorSchema,
 
-    mealsAccommodation: mealsAccommodationSchema,
+    meals: yesNoFactorSchema,
 
-    relocation: relocationSchema,
+    accommodation: yesNoFactorSchema,
 
-    workingArrangement: workingArrangementSchema,
+    relocationAssistance: relocationAssistanceSchema,
 
     contractStability: contractStabilitySchema,
 
@@ -519,8 +527,9 @@ export const advancedEvaluationSchema = z.object({
 
     satisfaction: satisfactionSchema,
 
-    // Null means the entire section was skipped.
-    additionalFactors: additionalFactorsSchema.nullable(),
+    // The section is always present in the form.
+    // All factors may remain unanswered.
+    additionalFactors: additionalFactorsSchema,
 
 });
 
@@ -531,4 +540,5 @@ export const advancedEvaluationSchema = z.object({
 
 export type AdvancedEvaluationSchemaOutput =
     z.output<typeof advancedEvaluationSchema>;
+
 

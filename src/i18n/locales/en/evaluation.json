@@ -364,9 +364,25 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   "advanced": {
     "title": "Advanced Evaluation",
     "description": "Get a more detailed picture of your work by considering income, expenses, working hours and additional factors.",
+    "notRelevant": "Not relevant",
     "learning" : {
       "academic": {
         "title": "Academic requirements",
@@ -391,6 +407,9 @@
     "currency": "Currency",
     "minimumHourlyEarnings": "Minimum acceptable hourly earnings",
     "minimumHourlyEarningsDescription": "Optional. Set your minimum target to receive a financial score and an overall evaluation."
+  },
+  "options": {
+    "no": "No"
   },
   "financial": {
     "title": "Financial details",
@@ -743,7 +762,9 @@
       },
       "pensionContribution": {
         "title": "Pension contribution",
-        "helper": "Does the employer contribute to your pension?"
+        "helper": "Does the employer contribute to your pension?",
+        "label" : "Pension contribution",
+        "placeholder": "Enter percentage of salary"
       },
       "healthInsurance": {
         "title": "Health insurance",
@@ -752,6 +773,18 @@
       "mealsAccommodation": {
         "title": "Meals and accommodation",
         "helper": "What does the job provide?"
+      },
+      "meals": {
+        "title": "Meals",
+        "helper": "Does the job provide meals?"
+      },
+      "accomodation": {
+        "title": "Accommodation",
+        "helper": "Does the job provide accommodation?"
+      },
+      "relocationAssistance": {
+        "title": "Relocation assistance",
+        "helper": "Does the job provide relocation assistance?"
       },
       "relocation": {
         "title": "Relocation",

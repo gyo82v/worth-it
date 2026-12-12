@@ -1215,36 +1215,46 @@ describe("calculateAdvancedEvaluationVerdict", () => {
 
 describe("prepareAdvancedAdditionalFactorsSummary", () => {
 
+    const emptyInput = {
+        paidHolidays: null,
+        pensionContribution: null,
+        healthInsurance: null,
+        meals: null,
+        accommodation: null,
+        relocationAssistance: null,
+        contractStability: null,
+        customFactors: [],
+    };
+
     const baseInput = {
         paidHolidays: {
             value: 30,
             impact: "positive" as const,
         },
 
-        parentalLeave: {
+        pensionContribution: {
+            value: 5,
+            impact: "positive" as const,
+        },
+
+        healthInsurance: {
             value: "yes" as const,
             impact: "positive" as const,
         },
 
-        pensionContribution: {
-            value: "unknown" as const,
-        },
-
-        healthInsurance: null,
-
-        mealsAccommodation: {
-            value: "both" as const,
-            impact: "neutral" as const,
-        },
-
-        relocation: {
-            value: "permanent" as const,
+        meals: {
+            value: "no" as const,
             impact: "negative" as const,
         },
 
-        workingArrangement: {
-            value: "hybrid" as const,
+        accommodation: {
+            value: "yes" as const,
             impact: "positive" as const,
+        },
+
+        relocationAssistance: {
+            value: "permanent" as const,
+            impact: "negative" as const,
         },
 
         contractStability: {
@@ -1260,64 +1270,33 @@ describe("prepareAdvancedAdditionalFactorsSummary", () => {
         const result =
             prepareAdvancedAdditionalFactorsSummary(baseInput);
 
-        expect(result).toEqual({
-            positive: [
-                {
-                    id: "paidHolidays",
-                    key: "paidHolidays",
-                    value: 30,
-                    impact: "positive",
-                },
-                {
-                    id: "parentalLeave",
-                    key: "parentalLeave",
-                    value: "yes",
-                    impact: "positive",
-                },
-                {
-                    id: "workingArrangement",
-                    key: "workingArrangement",
-                    value: "hybrid",
-                    impact: "positive",
-                },
-            ],
+        expect(result).not.toBeNull();
 
-            negative: [
-                {
-                    id: "relocation",
-                    key: "relocation",
-                    value: "permanent",
-                    impact: "negative",
-                },
-                {
-                    id: "contractStability",
-                    key: "contractStability",
-                    value: "fixedTerm",
-                    impact: "negative",
-                },
-            ],
+        expect(result?.positive.map((item) => item.key)).toEqual(
+            expect.arrayContaining([
+                "paidHolidays",
+                "pensionContribution",
+                "healthInsurance",
+                "accommodation",
+            ])
+        );
 
-            neutral: [
-                {
-                    id: "mealsAccommodation",
-                    key: "mealsAccommodation",
-                    value: "both",
-                    impact: "neutral",
-                },
-            ],
+        expect(result?.negative.map((item) => item.key)).toEqual(
+            expect.arrayContaining([
+                "meals",
+                "relocationAssistance",
+                "contractStability",
+            ])
+        );
 
-            unknown: [
-                {
-                    key: "pensionContribution",
-                },
-            ],
-        });
+        expect(result?.positive).toHaveLength(4);
+        expect(result?.negative).toHaveLength(3);
     });
 
 
-    it("returns null when the entire section was skipped", () => {
+    it("returns null when no factors are answered", () => {
         expect(
-            prepareAdvancedAdditionalFactorsSummary(null)
+            prepareAdvancedAdditionalFactorsSummary(emptyInput)
         ).toBeNull();
     });
 
@@ -1325,22 +1304,24 @@ describe("prepareAdvancedAdditionalFactorsSummary", () => {
     it("omits unanswered fields", () => {
         const result =
             prepareAdvancedAdditionalFactorsSummary({
-                ...baseInput,
-                paidHolidays: null,
-                parentalLeave: null,
-                pensionContribution: null,
-                healthInsurance: null,
-                mealsAccommodation: null,
-                relocation: null,
-                workingArrangement: null,
-                contractStability: null,
+                ...emptyInput,
+
+                healthInsurance: {
+                    value: "no",
+                    impact: "negative",
+                },
             });
 
         expect(result).toEqual({
             positive: [],
-            negative: [],
-            neutral: [],
-            unknown: [],
+            negative: [
+                {
+                    id: "healthInsurance",
+                    key: "healthInsurance",
+                    value: "no",
+                    impact: "negative",
+                },
+            ],
         });
     });
 
@@ -1348,7 +1329,7 @@ describe("prepareAdvancedAdditionalFactorsSummary", () => {
     it("includes custom positive factors", () => {
         const result =
             prepareAdvancedAdditionalFactorsSummary({
-                ...baseInput,
+                ...emptyInput,
                 customFactors: [
                     {
                         id: "custom-1",
@@ -1370,7 +1351,7 @@ describe("prepareAdvancedAdditionalFactorsSummary", () => {
     it("includes custom negative factors", () => {
         const result =
             prepareAdvancedAdditionalFactorsSummary({
-                ...baseInput,
+                ...emptyInput,
                 customFactors: [
                     {
                         id: "custom-2",
@@ -1391,34 +1372,10 @@ describe("prepareAdvancedAdditionalFactorsSummary", () => {
     });
 
 
-    it("includes custom neutral factors", () => {
-        const result =
-            prepareAdvancedAdditionalFactorsSummary({
-                ...baseInput,
-                customFactors: [
-                    {
-                        id: "custom-3",
-                        name: "Company uniform",
-                        impact: "neutral",
-                        description: "",
-                    },
-                ],
-            });
-
-        expect(result?.neutral).toContainEqual({
-            id: "custom-3",
-            key: "custom",
-            value: "Company uniform",
-            impact: "neutral",
-            description: "",
-        });
-    });
-
-
     it("supports multiple custom factors", () => {
         const result =
             prepareAdvancedAdditionalFactorsSummary({
-                ...baseInput,
+                ...emptyInput,
                 customFactors: [
                     {
                         id: "custom-1",
@@ -1432,15 +1389,14 @@ describe("prepareAdvancedAdditionalFactorsSummary", () => {
                     },
                     {
                         id: "custom-3",
-                        name: "Uniform provided",
-                        impact: "neutral",
+                        name: "Company benefits",
+                        impact: "positive",
                     },
                 ],
             });
 
-        expect(result?.positive).toHaveLength(4);
-        expect(result?.negative).toHaveLength(3);
-        expect(result?.neutral).toHaveLength(2);
+        expect(result?.positive).toHaveLength(2);
+        expect(result?.negative).toHaveLength(1);
     });
 
 
@@ -1473,7 +1429,7 @@ describe("prepareAdvancedAdditionalFactorsSummary", () => {
     it("rejects empty custom factor names", () => {
         expect(() =>
             prepareAdvancedAdditionalFactorsSummary({
-                ...baseInput,
+                ...emptyInput,
                 customFactors: [
                     {
                         id: "custom-1",
@@ -1488,7 +1444,6 @@ describe("prepareAdvancedAdditionalFactorsSummary", () => {
     });
 
 });
-
 
 // ============================================
 // COMPLETE ADVANCED EVALUATION
@@ -1552,7 +1507,16 @@ describe("calculateAdvancedEvaluationResult", () => {
                 stressManageability: 5,
             },
 
-            additionalFactors: null,
+            additionalFactors: {
+    paidHolidays: null,
+    pensionContribution: null,
+    healthInsurance: null,
+    meals: null,
+    accommodation: null,
+    relocationAssistance: null,
+    contractStability: null,
+    customFactors: [],
+},
         };
     }
 
@@ -1722,43 +1686,49 @@ describe("calculateAdvancedEvaluationResult", () => {
         const inputWithExtras = createBaseInput();
 
         inputWithExtras.additionalFactors = {
-            paidHolidays: {
-                value: 30,
-                impact: "positive",
-            },
+    paidHolidays: {
+        value: 30,
+        impact: "positive",
+    },
 
-            parentalLeave: {
-                value: "yes",
-                impact: "positive",
-            },
+    pensionContribution: {
+        value: 5,
+        impact: "positive",
+    },
 
-            pensionContribution: null,
-            healthInsurance: null,
-            mealsAccommodation: null,
+    healthInsurance: {
+        value: "yes",
+        impact: "positive",
+    },
 
-            relocation: {
-                value: "permanent",
-                impact: "negative",
-            },
+    meals: {
+        value: "no",
+        impact: "negative",
+    },
 
-            workingArrangement: {
-                value: "hybrid",
-                impact: "positive",
-            },
+    accommodation: {
+        value: "yes",
+        impact: "positive",
+    },
 
-            contractStability: {
-                value: "permanent",
-                impact: "positive",
-            },
+    relocationAssistance: {
+        value: "permanent",
+        impact: "negative",
+    },
 
-            customFactors: [
-                {
-                    id: "custom-1",
-                    name: "Flexible working hours",
-                    impact: "positive",
-                },
-            ],
-        };
+    contractStability: {
+        value: "permanent",
+        impact: "positive",
+    },
+
+    customFactors: [
+        {
+            id: "custom-1",
+            name: "Flexible working hours",
+            impact: "positive",
+        },
+    ],
+};
 
         const resultWithExtras =
             calculateAdvancedEvaluationResult(inputWithExtras);
@@ -1773,7 +1743,10 @@ describe("calculateAdvancedEvaluationResult", () => {
             .toBe(resultWithoutExtras.verdict);
 
         expect(resultWithExtras.input.additionalFactors)
-            .not.toBeNull();
+    .toEqual(inputWithExtras.additionalFactors);
+
+expect(resultWithExtras.input.additionalFactors)
+    .not.toBe(inputWithExtras.additionalFactors);
     });
 
 

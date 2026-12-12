@@ -623,19 +623,12 @@ export function calculateAdvancedEvaluationVerdict(
 // ============================================
 
 export function prepareAdvancedAdditionalFactorsSummary(
-    input: AdvancedAdditionalFactorsInput | null
+    input: AdvancedAdditionalFactorsInput
 ): AdvancedAdditionalFactorsSummary | null {
-
-    // The entire section was skipped.
-    if (input === null) {
-        return null;
-    }
 
     const summary: AdvancedAdditionalFactorsSummary = {
         positive: [],
         negative: [],
-        neutral: [],
-        unknown: [],
     };
 
 
@@ -645,18 +638,12 @@ export function prepareAdvancedAdditionalFactorsSummary(
         answer: AdvancedAdditionalFactorAnswer<T>
     ): void {
 
-        // Unanswered fields are omitted.
+        // Unanswered or excluded fields are omitted.
         if (answer === null) {
             return;
         }
 
-        // Unknown answers have no impact classification.
-        if (!("impact" in answer)) {
-            summary.unknown.push({ key });
-            return;
-        }
-
-        // Validate numeric factor values, such as paid holidays.
+        // Validate numeric factor values.
         if (typeof answer.value === "number") {
             validateAdvancedNonNegativeNumber(
                 answer.value,
@@ -671,18 +658,21 @@ export function prepareAdvancedAdditionalFactorsSummary(
             impact: answer.impact,
         };
 
-        summary[answer.impact].push(item);
+        if (answer.impact === "positive") {
+            summary.positive.push(item);
+        } else {
+            summary.negative.push(item);
+        }
     }
 
 
     // Process predefined factors.
     addFactor("paidHolidays", input.paidHolidays);
-    addFactor("parentalLeave", input.parentalLeave);
     addFactor("pensionContribution", input.pensionContribution);
     addFactor("healthInsurance", input.healthInsurance);
-    addFactor("mealsAccommodation", input.mealsAccommodation);
-    addFactor("relocation", input.relocation);
-    addFactor("workingArrangement", input.workingArrangement);
+    addFactor("meals", input.meals);
+    addFactor("accommodation", input.accommodation);
+    addFactor("relocationAssistance", input.relocationAssistance);
     addFactor("contractStability", input.contractStability);
 
 
@@ -705,12 +695,24 @@ export function prepareAdvancedAdditionalFactorsSummary(
             }),
         };
 
-        summary[factor.impact].push(item);
+        if (factor.impact === "positive") {
+            summary.positive.push(item);
+        } else {
+            summary.negative.push(item);
+        }
+    }
+
+
+    // No additional factors were provided.
+    if (
+        summary.positive.length === 0 &&
+        summary.negative.length === 0
+    ) {
+        return null;
     }
 
     return summary;
 }
-
 
 // ============================================
 // INPUT SNAPSHOT
@@ -778,46 +780,40 @@ function createAdvancedEvaluationInputSnapshot(
             ...input.satisfaction,
         },
 
-        additionalFactors: additionalFactors === null
-            ? null
-            : {
-                paidHolidays: cloneAdvancedFactorAnswer(
-                    additionalFactors.paidHolidays
-                ),
+        additionalFactors: {
+            paidHolidays: cloneAdvancedFactorAnswer(
+                additionalFactors.paidHolidays
+            ),
 
-                parentalLeave: cloneAdvancedFactorAnswer(
-                    additionalFactors.parentalLeave
-                ),
+            pensionContribution: cloneAdvancedFactorAnswer(
+                additionalFactors.pensionContribution
+            ),
 
-                pensionContribution: cloneAdvancedFactorAnswer(
-                    additionalFactors.pensionContribution
-                ),
+            healthInsurance: cloneAdvancedFactorAnswer(
+                additionalFactors.healthInsurance
+            ),
 
-                healthInsurance: cloneAdvancedFactorAnswer(
-                    additionalFactors.healthInsurance
-                ),
+            meals: cloneAdvancedFactorAnswer(
+                additionalFactors.meals
+            ),
 
-                mealsAccommodation: cloneAdvancedFactorAnswer(
-                    additionalFactors.mealsAccommodation
-                ),
+            accommodation: cloneAdvancedFactorAnswer(
+                additionalFactors.accommodation
+            ),
 
-                relocation: cloneAdvancedFactorAnswer(
-                    additionalFactors.relocation
-                ),
+            relocationAssistance: cloneAdvancedFactorAnswer(
+                additionalFactors.relocationAssistance
+            ),
 
-                workingArrangement: cloneAdvancedFactorAnswer(
-                    additionalFactors.workingArrangement
-                ),
+            contractStability: cloneAdvancedFactorAnswer(
+                additionalFactors.contractStability
+            ),
 
-                contractStability: cloneAdvancedFactorAnswer(
-                    additionalFactors.contractStability
+            customFactors:
+                additionalFactors.customFactors.map(
+                    (factor) => ({ ...factor })
                 ),
-
-                customFactors:
-                    additionalFactors.customFactors.map(
-                        (factor) => ({ ...factor })
-                    ),
-            },
+        },
     };
 }
 

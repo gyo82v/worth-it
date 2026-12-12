@@ -1,4 +1,3 @@
-
 import {
     Controller,
     useFieldArray,
@@ -24,11 +23,16 @@ import FormSectionHeading from "../quick/FormSectionHeading";
 import { useTheme } from "@/theme";
 
 import type {
-    AdvancedAdditionalFactorAnswer,
+    AdvancedAdditionalFactorFormAnswer,
     AdvancedAdditionalFactorsFormValues,
+    AdvancedAdditionalYesNoValue,
+    AdvancedContractStability,
     AdvancedEvaluationFormValues,
+    AdvancedFactorFormImpact,
     AdvancedFactorImpact,
     AdvancedPaidHolidaysFormAnswer,
+    AdvancedPensionContributionFormAnswer,
+    AdvancedRelocationAssistance,
 } from "@/types/advancedEvaluation";
 
 
@@ -41,12 +45,11 @@ export function createEmptyAdvancedAdditionalFactorsFormValues():
 
     return {
         paidHolidays: null,
-        parentalLeave: null,
         pensionContribution: null,
         healthInsurance: null,
-        mealsAccommodation: null,
-        relocation: null,
-        workingArrangement: null,
+        meals: null,
+        accommodation: null,
+        relocationAssistance: null,
         contractStability: null,
         customFactors: [],
     };
@@ -68,11 +71,18 @@ interface ImpactOption {
 }
 
 
-function hasImpact<T extends string>(
-    answer: AdvancedAdditionalFactorAnswer<T>
-): answer is { value: T; impact: AdvancedFactorImpact } {
+// ============================================
+// HELPERS
+// ============================================
 
-    return answer !== null && "impact" in answer;
+function isAnswered<T extends string>(
+    answer: AdvancedAdditionalFactorFormAnswer<T>
+): answer is {
+    value: T;
+    impact: AdvancedFactorFormImpact;
+} {
+
+    return typeof answer === "object" && answer !== null;
 }
 
 
@@ -87,7 +97,7 @@ function ImpactSelector({
     onChange,
 }: {
     label: string;
-    value: AdvancedFactorImpact;
+    value: AdvancedFactorFormImpact;
     options: ImpactOption[];
     onChange: (value: AdvancedFactorImpact) => void;
 }) {
@@ -141,7 +151,49 @@ function ImpactSelector({
 
 
 // ============================================
-// FACTOR CHOICE FIELD
+// NOT RELEVANT CONTROL
+// ============================================
+
+function NotRelevantButton({
+    selected,
+    label,
+    onPress,
+}: {
+    selected: boolean;
+    label: string;
+    onPress: () => void;
+}) {
+
+    const { theme } = useTheme();
+
+    return (
+        <Pressable
+            onPress={onPress}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: selected }}
+            className="flex-row items-center gap-2 self-start rounded-lg border px-3 py-2"
+            style={{
+                borderColor: selected
+                    ? theme.primary
+                    : theme.border,
+                backgroundColor: selected
+                    ? theme.surfaceSecondary
+                    : "transparent",
+            }}
+        >
+            <AppText
+                variant="bodySmall"
+                color={selected ? "primary" : "muted"}
+            >
+                {label}
+            </AppText>
+        </Pressable>
+    );
+}
+
+
+// ============================================
+// CHOICE FACTOR FIELD
 // ============================================
 
 function FactorChoiceField<T extends string>({
@@ -149,27 +201,25 @@ function FactorChoiceField<T extends string>({
     helperText,
     value,
     options,
-    unknownLabel,
+    notRelevantLabel,
     impactLabel,
     impactOptions,
     onChange,
 }: {
     title: string;
     helperText?: string;
-    value: AdvancedAdditionalFactorAnswer<T>;
+    value: AdvancedAdditionalFactorFormAnswer<T>;
     options: FactorOption<T>[];
-    unknownLabel: string;
+    notRelevantLabel: string;
     impactLabel: string;
     impactOptions: ImpactOption[];
-    onChange: (value: AdvancedAdditionalFactorAnswer<T>) => void;
+    onChange: (value: AdvancedAdditionalFactorFormAnswer<T>) => void;
 }) {
 
     const { theme } = useTheme();
 
-    const answered = hasImpact(value);
-
-    const isUnknown =
-        value !== null && !answered;
+    const answered = isAnswered(value);
+    const isExcluded = value === "excluded";
 
     return (
         <View className="gap-3">
@@ -212,7 +262,7 @@ function FactorChoiceField<T extends string>({
                                     value: option.value,
                                     impact: answered
                                         ? value.impact
-                                        : "neutral",
+                                        : null,
                                 });
                             }}
                             accessibilityRole="radio"
@@ -237,37 +287,120 @@ function FactorChoiceField<T extends string>({
                     );
                 })}
 
+            </View>
 
-                {/* UNKNOWN */}
 
-                <Pressable
-                    onPress={() =>
-                        onChange(isUnknown ? null : { value: "unknown" })
+            {/* NOT RELEVANT */}
+
+            <NotRelevantButton
+                selected={isExcluded}
+                label={notRelevantLabel}
+                onPress={() =>
+                    onChange(isExcluded ? null : "excluded")
+                }
+            />
+
+
+            {/* IMPACT */}
+
+            {answered && (
+                <ImpactSelector
+                    label={impactLabel}
+                    value={value.impact}
+                    options={impactOptions}
+                    onChange={(impact) =>
+                        onChange({
+                            value: value.value,
+                            impact,
+                        })
                     }
-                    accessibilityRole="radio"
-                    accessibilityState={{ checked: isUnknown }}
-                    className="rounded-lg border px-3 py-2"
-                    style={{
-                        borderColor: isUnknown
-                            ? theme.primary
-                            : theme.border,
-                        backgroundColor: isUnknown
-                            ? theme.surfaceSecondary
-                            : "transparent",
-                    }}
-                >
-                    <AppText
-                        variant="bodySmall"
-                        color={isUnknown ? "primary" : "muted"}
-                    >
-                        {unknownLabel}
+                />
+            )}
+
+        </View>
+    );
+}
+
+
+// ============================================
+// NUMERIC FACTOR FIELD
+// ============================================
+
+function NumericFactorField({
+    title,
+    helperText,
+    inputLabel,
+    placeholder,
+    value,
+    notRelevantLabel,
+    impactLabel,
+    impactOptions,
+    onChange,
+}: {
+    title: string;
+    helperText?: string;
+    inputLabel: string;
+    placeholder: string;
+    value: AdvancedAdditionalFactorFormAnswer<string>;
+    notRelevantLabel: string;
+    impactLabel: string;
+    impactOptions: ImpactOption[];
+    onChange: (
+        value: AdvancedAdditionalFactorFormAnswer<string>
+    ) => void;
+}) {
+
+    const answered = isAnswered(value);
+    const isExcluded = value === "excluded";
+
+    const inputValue = answered ? value.value : "";
+
+    return (
+        <View className="gap-3">
+
+            <View className="gap-1">
+
+                <AppText variant="title">
+                    {title}
+                </AppText>
+
+                {helperText && (
+                    <AppText variant="bodySmall" color="muted">
+                        {helperText}
                     </AppText>
-                </Pressable>
+                )}
 
             </View>
 
 
-            {/* IMPACT */}
+            <TextField
+                label={inputLabel}
+                value={inputValue}
+                onChangeText={(text) => {
+
+                    if (!text.trim()) {
+                        onChange(null);
+                        return;
+                    }
+
+                    onChange({
+                        value: text,
+                        impact: answered ? value.impact : null,
+                    });
+                }}
+                placeholder={placeholder}
+                keyboardType="decimal-pad"
+            />
+
+
+            <NotRelevantButton
+                selected={isExcluded}
+                label={notRelevantLabel}
+                onPress={() =>
+                    onChange(isExcluded ? null : "excluded")
+                }
+            />
+
 
             {answered && (
                 <ImpactSelector
@@ -296,8 +429,6 @@ export default function AdditionalFactorsSection() {
 
     const {
         control,
-        watch,
-        setValue,
     } = useFormContext<AdvancedEvaluationFormValues>();
 
     const { t } = useTranslation("evaluation");
@@ -315,12 +446,53 @@ export default function AdditionalFactorsSection() {
             label: t("advanced.additionalFactors.impacts.positive"),
         },
         {
-            value: "neutral",
-            label: t("advanced.additionalFactors.impacts.neutral"),
-        },
-        {
             value: "negative",
             label: t("advanced.additionalFactors.impacts.negative"),
+        },
+    ];
+
+    const yesNoOptions: FactorOption<AdvancedAdditionalYesNoValue>[] = [
+        {
+            value: "yes",
+            label: t("advanced.additionalFactors.options.yes"),
+        },
+        {
+            value: "no",
+            label: t("advanced.additionalFactors.options.no"),
+        },
+    ];
+
+    const relocationOptions: FactorOption<AdvancedRelocationAssistance>[] = [
+        {
+            value: "none",
+            label: t("advanced.additionalFactors.options.no"),
+        },
+        {
+            value: "temporary",
+            label: t("advanced.additionalFactors.options.temporary"),
+        },
+        {
+            value: "permanent",
+            label: t("advanced.additionalFactors.options.permanent"),
+        },
+    ];
+
+    const contractOptions: FactorOption<AdvancedContractStability>[] = [
+        {
+            value: "permanent",
+            label: t("advanced.additionalFactors.options.permanent"),
+        },
+        {
+            value: "fixedTerm",
+            label: t("advanced.additionalFactors.options.fixedTerm"),
+        },
+        {
+            value: "temporarySeasonal",
+            label: t("advanced.additionalFactors.options.temporarySeasonal"),
+        },
+        {
+            value: "selfEmployed",
+            label: t("advanced.additionalFactors.options.selfEmployed"),
         },
     ];
 
@@ -337,46 +509,27 @@ export default function AdditionalFactorsSection() {
 
 
     // ========================================
-    // SECTION STATE
+    // LABELS
     // ========================================
 
-    const additionalFactors = watch("additionalFactors");
+    const notRelevantLabel =
+        t("advanced.additionalFactors.notRelevant");
 
-    const isSkipped = additionalFactors === null;
-
-
-    function skipSection() {
-        setValue("additionalFactors", null, {
-            shouldDirty: true,
-            shouldValidate: true,
-        });
-    }
+    const impactLabel =
+        t("advanced.additionalFactors.impactLabel");
 
 
-    function restoreSection() {
-        setValue(
-            "additionalFactors",
-            createEmptyAdvancedAdditionalFactorsFormValues(),
-            {
-                shouldDirty: true,
-                shouldValidate: true,
-            }
-        );
-    }
-
+    // ========================================
+    // RENDER
+    // ========================================
 
     return (
         <View className="gap-5">
-
-            {/* ================================== */}
-            {/* SECTION HEADING */}
-            {/* ================================== */}
 
             <FormSectionHeading
                 title={t("advanced.additionalFactors.title")}
                 icon="star-outline"
             />
-
 
             <AppText color="muted">
                 {t("advanced.additionalFactors.description")}
@@ -384,587 +537,313 @@ export default function AdditionalFactorsSection() {
 
 
             {/* ================================== */}
-            {/* SKIPPED SECTION */}
+            {/* PAID HOLIDAYS */}
             {/* ================================== */}
 
-            {isSkipped ? (
-
-                <View className="gap-3 rounded-xl border p-4"
-                    style={{ borderColor: theme.border }}
-                >
-
-                    <AppText color="muted">
-                        {t("advanced.additionalFactors.skipped")}
-                    </AppText>
-
-                    <Pressable
-                        onPress={restoreSection}
-                        accessibilityRole="button"
-                        className="flex-row items-center gap-2 self-start py-2"
-                    >
-                        <FontAwesome6
-                            name="plus"
-                            size={14}
-                            color={theme.primary}
-                        />
-
-                        <AppText color="primary" variant="title">
-                            {t("advanced.additionalFactors.include")}
-                        </AppText>
-                    </Pressable>
-
-                </View>
-
-            ) : (
-
-                <>
-                    {/* ================================== */}
-                    {/* SKIP ENTIRE SECTION */}
-                    {/* ================================== */}
-
-                    <Pressable
-                        onPress={skipSection}
-                        accessibilityRole="button"
-                        className="flex-row items-center gap-2 self-start rounded-lg border px-3 py-2"
-                        style={{ borderColor: theme.border }}
-                    >
-                        <FontAwesome6
-                            name="forward-step"
-                            size={14}
-                            color={theme.muted}
-                        />
-
-                        <AppText variant="caption" color="muted">
-                            {t("advanced.additionalFactors.skip")}
-                        </AppText>
-                    </Pressable>
+            <Controller
+                control={control}
+                name="additionalFactors.paidHolidays"
+                render={({ field }) => (
+                    <NumericFactorField
+                        title={t("advanced.additionalFactors.questions.paidHolidays.title")}
+                        helperText={t("advanced.additionalFactors.questions.paidHolidays.helper")}
+                        inputLabel={t("advanced.additionalFactors.questions.paidHolidays.label")}
+                        placeholder={t("advanced.additionalFactors.questions.paidHolidays.placeholder")}
+                        value={field.value as AdvancedPaidHolidaysFormAnswer}
+                        notRelevantLabel={notRelevantLabel}
+                        impactLabel={impactLabel}
+                        impactOptions={impactOptions}
+                        onChange={field.onChange}
+                    />
+                )}
+            />
 
 
-                    <FormDivider />
+            <FormDivider />
 
 
-                    {/* ================================== */}
-                    {/* PAID HOLIDAYS */}
-                    {/* ================================== */}
+            {/* ================================== */}
+            {/* PENSION CONTRIBUTION */}
+            {/* ================================== */}
 
-                    
-<Controller
-    control={control}
-    name="additionalFactors.paidHolidays"
-    render={({ field }) => {
+            <Controller
+                control={control}
+                name="additionalFactors.pensionContribution"
+                render={({ field }) => (
+                    <NumericFactorField
+                        title={t("advanced.additionalFactors.questions.pensionContribution.title")}
+                        helperText={t("advanced.additionalFactors.questions.pensionContribution.helper")}
+                        inputLabel={t("advanced.additionalFactors.questions.pensionContribution.label")}
+                        placeholder={t("advanced.additionalFactors.questions.pensionContribution.placeholder")}
+                        value={field.value as AdvancedPensionContributionFormAnswer}
+                        notRelevantLabel={notRelevantLabel}
+                        impactLabel={impactLabel}
+                        impactOptions={impactOptions}
+                        onChange={field.onChange}
+                    />
+                )}
+            />
 
-        const answer = field.value;
 
-        const isAnswered =
-            answer !== null && "impact" in answer;
+            <FormDivider />
 
-        const isUnknown =
-            answer?.value === "unknown";
 
-        const inputValue =
-            answer !== null && "impact" in answer
-                ? answer.value
-                : "";
+            {/* ================================== */}
+            {/* HEALTH INSURANCE */}
+            {/* ================================== */}
 
-        return (
-            <View className="gap-3">
+            <Controller
+                control={control}
+                name="additionalFactors.healthInsurance"
+                render={({ field }) => (
+                    <FactorChoiceField
+                        title={t("advanced.additionalFactors.questions.healthInsurance.title")}
+                        helperText={t("advanced.additionalFactors.questions.healthInsurance.helper")}
+                        value={field.value}
+                        options={yesNoOptions}
+                        notRelevantLabel={notRelevantLabel}
+                        impactLabel={impactLabel}
+                        impactOptions={impactOptions}
+                        onChange={field.onChange}
+                    />
+                )}
+            />
+
+
+            <FormDivider />
+
+
+            {/* ================================== */}
+            {/* MEALS */}
+            {/* ================================== */}
+
+            <Controller
+                control={control}
+                name="additionalFactors.meals"
+                render={({ field }) => (
+                    <FactorChoiceField
+                        title={t("advanced.additionalFactors.questions.meals.title")}
+                        helperText={t("advanced.additionalFactors.questions.meals.helper")}
+                        value={field.value}
+                        options={yesNoOptions}
+                        notRelevantLabel={notRelevantLabel}
+                        impactLabel={impactLabel}
+                        impactOptions={impactOptions}
+                        onChange={field.onChange}
+                    />
+                )}
+            />
+
+
+            <FormDivider />
+
+
+            {/* ================================== */}
+            {/* ACCOMMODATION */}
+            {/* ================================== */}
+
+            <Controller
+                control={control}
+                name="additionalFactors.accommodation"
+                render={({ field }) => (
+                    <FactorChoiceField
+                        title={t("advanced.additionalFactors.questions.accommodation.title")}
+                        helperText={t("advanced.additionalFactors.questions.accommodation.helper")}
+                        value={field.value}
+                        options={yesNoOptions}
+                        notRelevantLabel={notRelevantLabel}
+                        impactLabel={impactLabel}
+                        impactOptions={impactOptions}
+                        onChange={field.onChange}
+                    />
+                )}
+            />
+
+
+            <FormDivider />
+
+
+            {/* ================================== */}
+            {/* RELOCATION ASSISTANCE */}
+            {/* ================================== */}
+
+            <Controller
+                control={control}
+                name="additionalFactors.relocationAssistance"
+                render={({ field }) => (
+                    <FactorChoiceField
+                        title={t("advanced.additionalFactors.questions.relocationAssistance.title")}
+                        helperText={t("advanced.additionalFactors.questions.relocationAssistance.helper")}
+                        value={field.value}
+                        options={relocationOptions}
+                        notRelevantLabel={notRelevantLabel}
+                        impactLabel={impactLabel}
+                        impactOptions={impactOptions}
+                        onChange={field.onChange}
+                    />
+                )}
+            />
+
+
+            <FormDivider />
+
+
+            {/* ================================== */}
+            {/* CONTRACT STABILITY */}
+            {/* ================================== */}
+
+            <Controller
+                control={control}
+                name="additionalFactors.contractStability"
+                render={({ field }) => (
+                    <FactorChoiceField
+                        title={t("advanced.additionalFactors.questions.contractStability.title")}
+                        helperText={t("advanced.additionalFactors.questions.contractStability.helper")}
+                        value={field.value}
+                        options={contractOptions}
+                        notRelevantLabel={notRelevantLabel}
+                        impactLabel={impactLabel}
+                        impactOptions={impactOptions}
+                        onChange={field.onChange}
+                    />
+                )}
+            />
+
+
+            <FormDivider />
+
+
+            {/* ================================== */}
+            {/* CUSTOM FACTORS */}
+            {/* ================================== */}
+
+            <View className="gap-4">
 
                 <View className="gap-1">
-                    <AppText variant="title">
-                        {t("advanced.additionalFactors.questions.paidHolidays.title")}
+
+                    <AppText variant="h2">
+                        {t("advanced.additionalFactors.custom.title")}
                     </AppText>
 
                     <AppText variant="bodySmall" color="muted">
-                        {t("advanced.additionalFactors.questions.paidHolidays.helper")}
+                        {t("advanced.additionalFactors.custom.helper")}
                     </AppText>
+
                 </View>
 
 
-                <TextField
-                    label={t("advanced.additionalFactors.questions.paidHolidays.label")}
-                    value={inputValue}
-                    onChangeText={(text) => {
+                {customFactors.fields.map((factor, index) => (
 
-                        if (!text.trim()) {
-                            field.onChange(null);
-                            return;
-                        }
-
-                        const currentAnswer = field.value;
-
-                        const impact =
-                            currentAnswer !== null && "impact" in currentAnswer
-                                ? currentAnswer.impact
-                                : "neutral";
-
-                        field.onChange({
-                            value: text,
-                            impact,
-                        });
-                    }}
-                    onBlur={field.onBlur}
-                    placeholder={t("advanced.additionalFactors.questions.paidHolidays.placeholder")}
-                    keyboardType="decimal-pad"
-                />
-
-
-                <Pressable
-                    onPress={() =>
-                        field.onChange(
-                            isUnknown ? null : { value: "unknown" }
-                        )
-                    }
-                    accessibilityRole="radio"
-                    accessibilityState={{
-                        checked: isUnknown,
-                    }}
-                    className="flex-row items-center gap-2 self-start rounded-lg border px-3 py-2"
-                    style={{
-                        borderColor: isUnknown
-                            ? theme.primary
-                            : theme.border,
-                        backgroundColor: isUnknown
-                            ? theme.surfaceSecondary
-                            : "transparent",
-                    }}
-                >
-                    <AppText
-                        variant="bodySmall"
-                        color={isUnknown ? "primary" : "muted"}
-                    >
-                        {t("advanced.additionalFactors.unknown")}
-                    </AppText>
-                </Pressable>
-
-
-                {isAnswered && answer !== null && "impact" in answer && (
-                    <ImpactSelector
-                        label={t("advanced.additionalFactors.impactLabel")}
-                        value={answer.impact}
-                        options={impactOptions}
-                        onChange={(impact) => {
-
-                            const currentAnswer = field.value;
-
-                            if (
-                                currentAnswer !== null &&
-                                "impact" in currentAnswer
-                            ) {
-                                field.onChange({
-                                    value: currentAnswer.value,
-                                    impact,
-                                });
-                            }
+                    <View
+                        key={factor.fieldKey}
+                        className="gap-3 rounded-xl border p-3"
+                        style={{
+                            borderColor: theme.border,
+                            backgroundColor: theme.surface,
                         }}
-                    />
-                )}
+                    >
 
-            </View>
-        );
-    }}
-/>
+                        <View className="flex-row items-center justify-between">
 
-
-                    <FormDivider />
-
-
-                    {/* ================================== */}
-                    {/* PARENTAL LEAVE */}
-                    {/* ================================== */}
-
-                    <Controller
-                        control={control}
-                        name="additionalFactors.parentalLeave"
-                        render={({ field }) => (
-                            <FactorChoiceField
-                                title={t("advanced.additionalFactors.questions.parentalLeave.title")}
-                                helperText={t("advanced.additionalFactors.questions.parentalLeave.helper")}
-                                value={field.value}
-                                options={[
-                                    {
-                                        value: "yes",
-                                        label: t("advanced.additionalFactors.options.yes"),
-                                    },
-                                    {
-                                        value: "no",
-                                        label: t("advanced.additionalFactors.options.no"),
-                                    },
-                                ]}
-                                unknownLabel={t("advanced.additionalFactors.unknown")}
-                                impactLabel={t("advanced.additionalFactors.impactLabel")}
-                                impactOptions={impactOptions}
-                                onChange={field.onChange}
-                            />
-                        )}
-                    />
-
-
-                    <FormDivider />
-
-
-                    {/* ================================== */}
-                    {/* PENSION CONTRIBUTION */}
-                    {/* ================================== */}
-
-                    <Controller
-                        control={control}
-                        name="additionalFactors.pensionContribution"
-                        render={({ field }) => (
-                            <FactorChoiceField
-                                title={t("advanced.additionalFactors.questions.pensionContribution.title")}
-                                helperText={t("advanced.additionalFactors.questions.pensionContribution.helper")}
-                                value={field.value}
-                                options={[
-                                    {
-                                        value: "yes",
-                                        label: t("advanced.additionalFactors.options.yes"),
-                                    },
-                                    {
-                                        value: "no",
-                                        label: t("advanced.additionalFactors.options.no"),
-                                    },
-                                ]}
-                                unknownLabel={t("advanced.additionalFactors.unknown")}
-                                impactLabel={t("advanced.additionalFactors.impactLabel")}
-                                impactOptions={impactOptions}
-                                onChange={field.onChange}
-                            />
-                        )}
-                    />
-
-
-                    <FormDivider />
-
-
-                    {/* ================================== */}
-                    {/* HEALTH INSURANCE */}
-                    {/* ================================== */}
-
-                    <Controller
-                        control={control}
-                        name="additionalFactors.healthInsurance"
-                        render={({ field }) => (
-                            <FactorChoiceField
-                                title={t("advanced.additionalFactors.questions.healthInsurance.title")}
-                                helperText={t("advanced.additionalFactors.questions.healthInsurance.helper")}
-                                value={field.value}
-                                options={[
-                                    {
-                                        value: "yes",
-                                        label: t("advanced.additionalFactors.options.yes"),
-                                    },
-                                    {
-                                        value: "no",
-                                        label: t("advanced.additionalFactors.options.no"),
-                                    },
-                                ]}
-                                unknownLabel={t("advanced.additionalFactors.unknown")}
-                                impactLabel={t("advanced.additionalFactors.impactLabel")}
-                                impactOptions={impactOptions}
-                                onChange={field.onChange}
-                            />
-                        )}
-                    />
-
-
-                    <FormDivider />
-
-
-                    {/* ================================== */}
-                    {/* MEALS / ACCOMMODATION */}
-                    {/* ================================== */}
-
-                    <Controller
-                        control={control}
-                        name="additionalFactors.mealsAccommodation"
-                        render={({ field }) => (
-                            <FactorChoiceField
-                                title={t("advanced.additionalFactors.questions.mealsAccommodation.title")}
-                                helperText={t("advanced.additionalFactors.questions.mealsAccommodation.helper")}
-                                value={field.value}
-                                options={[
-                                    {
-                                        value: "meals",
-                                        label: t("advanced.additionalFactors.options.meals"),
-                                    },
-                                    {
-                                        value: "accommodation",
-                                        label: t("advanced.additionalFactors.options.accommodation"),
-                                    },
-                                    {
-                                        value: "both",
-                                        label: t("advanced.additionalFactors.options.both"),
-                                    },
-                                    {
-                                        value: "neither",
-                                        label: t("advanced.additionalFactors.options.neither"),
-                                    },
-                                ]}
-                                unknownLabel={t("advanced.additionalFactors.unknown")}
-                                impactLabel={t("advanced.additionalFactors.impactLabel")}
-                                impactOptions={impactOptions}
-                                onChange={field.onChange}
-                            />
-                        )}
-                    />
-
-
-                    <FormDivider />
-
-
-                    {/* ================================== */}
-                    {/* RELOCATION */}
-                    {/* ================================== */}
-
-                    <Controller
-                        control={control}
-                        name="additionalFactors.relocation"
-                        render={({ field }) => (
-                            <FactorChoiceField
-                                title={t("advanced.additionalFactors.questions.relocation.title")}
-                                helperText={t("advanced.additionalFactors.questions.relocation.helper")}
-                                value={field.value}
-                                options={[
-                                    {
-                                        value: "no",
-                                        label: t("advanced.additionalFactors.options.no"),
-                                    },
-                                    {
-                                        value: "temporary",
-                                        label: t("advanced.additionalFactors.options.temporary"),
-                                    },
-                                    {
-                                        value: "permanent",
-                                        label: t("advanced.additionalFactors.options.permanent"),
-                                    },
-                                ]}
-                                unknownLabel={t("advanced.additionalFactors.unknown")}
-                                impactLabel={t("advanced.additionalFactors.impactLabel")}
-                                impactOptions={impactOptions}
-                                onChange={field.onChange}
-                            />
-                        )}
-                    />
-
-
-                    <FormDivider />
-
-
-                    {/* ================================== */}
-                    {/* WORKING ARRANGEMENT */}
-                    {/* ================================== */}
-
-                    <Controller
-                        control={control}
-                        name="additionalFactors.workingArrangement"
-                        render={({ field }) => (
-                            <FactorChoiceField
-                                title={t("advanced.additionalFactors.questions.workingArrangement.title")}
-                                helperText={t("advanced.additionalFactors.questions.workingArrangement.helper")}
-                                value={field.value}
-                                options={[
-                                    {
-                                        value: "onSite",
-                                        label: t("advanced.additionalFactors.options.onSite"),
-                                    },
-                                    {
-                                        value: "hybrid",
-                                        label: t("advanced.additionalFactors.options.hybrid"),
-                                    },
-                                    {
-                                        value: "remote",
-                                        label: t("advanced.additionalFactors.options.remote"),
-                                    },
-                                ]}
-                                unknownLabel={t("advanced.additionalFactors.unknown")}
-                                impactLabel={t("advanced.additionalFactors.impactLabel")}
-                                impactOptions={impactOptions}
-                                onChange={field.onChange}
-                            />
-                        )}
-                    />
-
-
-                    <FormDivider />
-
-
-                    {/* ================================== */}
-                    {/* CONTRACT STABILITY */}
-                    {/* ================================== */}
-
-                    <Controller
-                        control={control}
-                        name="additionalFactors.contractStability"
-                        render={({ field }) => (
-                            <FactorChoiceField
-                                title={t("advanced.additionalFactors.questions.contractStability.title")}
-                                helperText={t("advanced.additionalFactors.questions.contractStability.helper")}
-                                value={field.value}
-                                options={[
-                                    {
-                                        value: "permanent",
-                                        label: t("advanced.additionalFactors.options.permanent"),
-                                    },
-                                    {
-                                        value: "fixedTerm",
-                                        label: t("advanced.additionalFactors.options.fixedTerm"),
-                                    },
-                                    {
-                                        value: "temporarySeasonal",
-                                        label: t("advanced.additionalFactors.options.temporarySeasonal"),
-                                    },
-                                    {
-                                        value: "selfEmployed",
-                                        label: t("advanced.additionalFactors.options.selfEmployed"),
-                                    },
-                                ]}
-                                unknownLabel={t("advanced.additionalFactors.unknown")}
-                                impactLabel={t("advanced.additionalFactors.impactLabel")}
-                                impactOptions={impactOptions}
-                                onChange={field.onChange}
-                            />
-                        )}
-                    />
-
-
-                    <FormDivider />
-
-
-                    {/* ================================== */}
-                    {/* CUSTOM FACTORS */}
-                    {/* ================================== */}
-
-                    <View className="gap-4">
-
-                        <View className="gap-1">
-
-                            <AppText variant="h2">
-                                {t("advanced.additionalFactors.custom.title")}
+                            <AppText variant="label">
+                                {t("advanced.additionalFactors.custom.factor")} {index + 1}
                             </AppText>
 
-                            <AppText variant="bodySmall" color="muted">
-                                {t("advanced.additionalFactors.custom.helper")}
-                            </AppText>
+                            <Pressable
+                                onPress={() => customFactors.remove(index)}
+                                accessibilityRole="button"
+                                className="flex-row items-center gap-1"
+                            >
+                                <FontAwesome6
+                                    name="trash"
+                                    size={13}
+                                    color="#EF4444"
+                                />
+
+                                <AppText variant="caption" color="muted">
+                                    {t("advanced.additionalFactors.custom.remove")}
+                                </AppText>
+                            </Pressable>
 
                         </View>
 
 
-                        {customFactors.fields.map((factor, index) => (
-
-                            <View
-                                key={factor.fieldKey}
-                                className="gap-3 rounded-xl border p-3"
-                                style={{
-                                    borderColor: theme.border,
-                                    backgroundColor: theme.surface,
-                                }}
-                            >
-
-                                <View className="flex-row items-center justify-between">
-
-                                    <AppText variant="label">
-                                        {t("advanced.additionalFactors.custom.factor")} {index + 1}
-                                    </AppText>
-
-                                    <Pressable
-                                        onPress={() => customFactors.remove(index)}
-                                        accessibilityRole="button"
-                                        className="flex-row items-center gap-1"
-                                    >
-                                        <FontAwesome6
-                                            name="trash"
-                                            size={13}
-                                            color="#EF4444"
-                                        />
-
-                                        <AppText variant="caption" color="muted">
-                                            {t("advanced.additionalFactors.custom.remove")}
-                                        </AppText>
-                                    </Pressable>
-
-                                </View>
-
-
-                                <Controller
-                                    control={control}
-                                    name={`additionalFactors.customFactors.${index}.name`}
-                                    render={({ field, fieldState }) => (
-                                        <TextField
-                                            label={t("advanced.additionalFactors.custom.name")}
-                                            value={field.value}
-                                            onChangeText={field.onChange}
-                                            onBlur={field.onBlur}
-                                            placeholder={t("advanced.additionalFactors.custom.namePlaceholder")}
-                                            error={
-                                                fieldState.error
-                                                    ? t("advanced.additionalFactors.validation.required")
-                                                    : undefined
-                                            }
-                                        />
-                                    )}
+                        <Controller
+                            control={control}
+                            name={`additionalFactors.customFactors.${index}.name`}
+                            render={({ field, fieldState }) => (
+                                <TextField
+                                    label={t("advanced.additionalFactors.custom.name")}
+                                    value={field.value}
+                                    onChangeText={field.onChange}
+                                    onBlur={field.onBlur}
+                                    placeholder={t("advanced.additionalFactors.custom.namePlaceholder")}
+                                    error={
+                                        fieldState.error
+                                            ? t("advanced.additionalFactors.validation.required")
+                                            : undefined
+                                    }
                                 />
+                            )}
+                        />
 
 
-                                <Controller
-                                    control={control}
-                                    name={`additionalFactors.customFactors.${index}.description`}
-                                    render={({ field }) => (
-                                        <TextField
-                                            label={t("advanced.additionalFactors.custom.description")}
-                                            value={field.value}
-                                            onChangeText={field.onChange}
-                                            onBlur={field.onBlur}
-                                            placeholder={t("advanced.additionalFactors.custom.descriptionPlaceholder")}
-                                            multiline
-                                        />
-                                    )}
+                        <Controller
+                            control={control}
+                            name={`additionalFactors.customFactors.${index}.description`}
+                            render={({ field }) => (
+                                <TextField
+                                    label={t("advanced.additionalFactors.custom.description")}
+                                    value={field.value}
+                                    onChangeText={field.onChange}
+                                    onBlur={field.onBlur}
+                                    placeholder={t("advanced.additionalFactors.custom.descriptionPlaceholder")}
+                                    multiline
                                 />
+                            )}
+                        />
 
 
-                                <Controller
-                                    control={control}
-                                    name={`additionalFactors.customFactors.${index}.impact`}
-                                    render={({ field }) => (
-                                        <ImpactSelector
-                                            label={t("advanced.additionalFactors.impactLabel")}
-                                            value={field.value}
-                                            options={impactOptions}
-                                            onChange={field.onChange}
-                                        />
-                                    )}
+                        <Controller
+                            control={control}
+                            name={`additionalFactors.customFactors.${index}.impact`}
+                            render={({ field }) => (
+                                <ImpactSelector
+                                    label={impactLabel}
+                                    value={field.value}
+                                    options={impactOptions}
+                                    onChange={field.onChange}
                                 />
-
-                            </View>
-
-                        ))}
-
-
-                        <Pressable
-                            onPress={() => customFactors.append({
-                                id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
-                                name: "",
-                                impact: "neutral",
-                                description: "",
-                            })}
-                            accessibilityRole="button"
-                            className="flex-row items-center gap-2 self-start py-2"
-                        >
-                            <FontAwesome6
-                                name="plus"
-                                size={14}
-                                color={theme.primary}
-                            />
-
-                            <AppText color="primary" variant="title">
-                                {t("advanced.additionalFactors.custom.add")}
-                            </AppText>
-
-                        </Pressable>
+                            )}
+                        />
 
                     </View>
 
-                </>
-            )}
+                ))}
+
+
+                <Pressable
+                    onPress={() => customFactors.append({
+                        id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+                        name: "",
+                        impact: null,
+                        description: "",
+                    })}
+                    accessibilityRole="button"
+                    className="flex-row items-center gap-2 self-start py-2"
+                >
+                    <FontAwesome6
+                        name="plus"
+                        size={14}
+                        color={theme.primary}
+                    />
+
+                    <AppText color="primary" variant="title">
+                        {t("advanced.additionalFactors.custom.add")}
+                    </AppText>
+                </Pressable>
+
+            </View>
 
         </View>
     );
