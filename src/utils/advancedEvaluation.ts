@@ -622,6 +622,7 @@ export function calculateAdvancedEvaluationVerdict(
 // ADDITIONAL FACTORS — SUMMARY PREPARATION
 // ============================================
 
+
 export function prepareAdvancedAdditionalFactorsSummary(
     input: AdvancedAdditionalFactorsInput
 ): AdvancedAdditionalFactorsSummary | null {
@@ -631,79 +632,146 @@ export function prepareAdvancedAdditionalFactorsSummary(
         negative: [],
     };
 
-
-    // Add a predefined factor to the correct group.
-    function addFactor<T extends string | number>(
-        key: AdvancedPredefinedAdditionalFactorKey,
-        answer: AdvancedAdditionalFactorAnswer<T>
-    ): void {
-
-        // Unanswered or excluded fields are omitted.
-        if (answer === null) {
-            return;
-        }
-
-        // Validate numeric factor values.
-        if (typeof answer.value === "number") {
-            validateAdvancedNonNegativeNumber(
-                answer.value,
-                key
-            );
-        }
-
-        const item = {
-            id: key,
-            key,
-            value: answer.value,
-            impact: answer.impact,
-        };
-
-        if (answer.impact === "positive") {
+    // Add a summary item to its impact group.
+    function addItem(
+        item: AdvancedAdditionalFactorsSummary["positive"][number]
+    ) {
+        if (item.impact === "positive") {
             summary.positive.push(item);
         } else {
             summary.negative.push(item);
         }
     }
 
+    // Add a Yes/No factor.
+    // Yes = Positive, No = Negative.
+    function addYesNoFactor(
+        key: AdvancedPredefinedAdditionalFactorKey,
+        value: "yes" | "no" | null,
+        amount?: number | null
+    ) {
+        if (value === null) return;
 
-    // Process predefined factors.
-    addFactor("paidHolidays", input.paidHolidays);
-    addFactor("pensionContribution", input.pensionContribution);
-    addFactor("healthInsurance", input.healthInsurance);
-    addFactor("meals", input.meals);
-    addFactor("accommodation", input.accommodation);
-    addFactor("relocationAssistance", input.relocationAssistance);
-    addFactor("contractStability", input.contractStability);
+        if (amount !== null && amount !== undefined) {
+            validateAdvancedNonNegativeNumber(amount, key);
+        }
 
+        addItem({
+            id: key,
+            key,
+            value,
+            impact: value === "yes" ? "positive" : "negative",
+            ...(amount !== null && amount !== undefined && {
+                amount,
+            }),
+        });
+    }
 
-    // Process custom factors.
+    // ----------------------------------------
+    // PAID HOLIDAYS
+    // ----------------------------------------
+
+    if (input.paidHolidays !== null) {
+        const answer = input.paidHolidays;
+
+        addYesNoFactor(
+            "paidHolidays",
+            answer.hasPaidHolidays,
+            answer.hasPaidHolidays === "yes"
+                ? answer.daysPerMonth
+                : null
+        );
+    }
+
+    // ----------------------------------------
+    // PENSION CONTRIBUTION
+    // ----------------------------------------
+
+    if (input.pensionContribution !== null) {
+        const answer = input.pensionContribution;
+
+        if (
+            answer.percentage !== null &&
+            answer.percentage > 100
+        ) {
+            throw new Error(
+                "Pension contribution cannot exceed 100%."
+            );
+        }
+
+        addYesNoFactor(
+            "pensionContribution",
+            answer.hasPensionContribution,
+            answer.hasPensionContribution === "yes"
+                ? answer.percentage
+                : null
+        );
+    }
+
+    // ----------------------------------------
+    // OTHER YES / NO FACTORS
+    // ----------------------------------------
+
+    addYesNoFactor("healthInsurance", input.healthInsurance);
+    addYesNoFactor("meals", input.meals);
+    addYesNoFactor("accommodation", input.accommodation);
+
+    // ----------------------------------------
+    // RELOCATION ASSISTANCE
+    // ----------------------------------------
+
+    if (input.relocationAssistance !== null) {
+        const value = input.relocationAssistance;
+
+        addItem({
+            id: "relocationAssistance",
+            key: "relocationAssistance",
+            value,
+            impact: value === "none" ? "negative" : "positive",
+        });
+    }
+
+    // ----------------------------------------
+    // CONTRACT STABILITY
+    // ----------------------------------------
+
+    if (input.contractStability !== null) {
+        const answer = input.contractStability;
+
+        addItem({
+            id: "contractStability",
+            key: "contractStability",
+            value: answer.value,
+            impact: answer.impact,
+        });
+    }
+
+    // ----------------------------------------
+    // CUSTOM FACTORS
+    // ----------------------------------------
+
     for (const factor of input.customFactors) {
-
         if (!factor.name.trim()) {
             throw new Error(
                 "Custom additional factor name cannot be empty."
             );
         }
 
-        const item = {
+        addItem({
             id: factor.id,
-            key: "custom" as const,
+            key: "custom",
             value: factor.name,
             impact: factor.impact,
             ...(factor.description !== undefined && {
                 description: factor.description,
             }),
-        };
-
-        if (factor.impact === "positive") {
-            summary.positive.push(item);
-        } else {
-            summary.negative.push(item);
-        }
+        });
     }
 
+    // ----------------------------------------
+    // EMPTY SUMMARY
+    // ----------------------------------------
 
-    // No additional factors were provided.
     if (
         summary.positive.length === 0 &&
         summary.negative.length === 0
@@ -713,6 +781,7 @@ export function prepareAdvancedAdditionalFactorsSummary(
 
     return summary;
 }
+
 
 // ============================================
 // INPUT SNAPSHOT
@@ -728,6 +797,7 @@ function cloneAdvancedFactorAnswer<T extends string | number>(
 
     return { ...answer };
 }
+
 
 
 function createAdvancedEvaluationInputSnapshot(
@@ -781,29 +851,21 @@ function createAdvancedEvaluationInputSnapshot(
         },
 
         additionalFactors: {
-            paidHolidays: cloneAdvancedFactorAnswer(
-                additionalFactors.paidHolidays
-            ),
+            paidHolidays: additionalFactors.paidHolidays
+                ? { ...additionalFactors.paidHolidays }
+                : null,
 
-            pensionContribution: cloneAdvancedFactorAnswer(
-                additionalFactors.pensionContribution
-            ),
+            pensionContribution: additionalFactors.pensionContribution
+                ? { ...additionalFactors.pensionContribution }
+                : null,
 
-            healthInsurance: cloneAdvancedFactorAnswer(
-                additionalFactors.healthInsurance
-            ),
+            healthInsurance: additionalFactors.healthInsurance,
 
-            meals: cloneAdvancedFactorAnswer(
-                additionalFactors.meals
-            ),
+            meals: additionalFactors.meals,
 
-            accommodation: cloneAdvancedFactorAnswer(
-                additionalFactors.accommodation
-            ),
+            accommodation: additionalFactors.accommodation,
 
-            relocationAssistance: cloneAdvancedFactorAnswer(
-                additionalFactors.relocationAssistance
-            ),
+            relocationAssistance: additionalFactors.relocationAssistance,
 
             contractStability: cloneAdvancedFactorAnswer(
                 additionalFactors.contractStability
@@ -816,6 +878,7 @@ function createAdvancedEvaluationInputSnapshot(
         },
     };
 }
+
 
 
 // ============================================

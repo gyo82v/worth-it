@@ -58,8 +58,14 @@ function createValidValues(): z.input<typeof advancedEvaluationSchema>  {
         },
 
         additionalFactors: {
-    paidHolidays: null,
-    pensionContribution: null,
+    paidHolidays: {
+    hasPaidHolidays: null,
+    daysPerMonth: "",
+},
+pensionContribution: {
+    hasPensionContribution: null,
+    percentage: "",
+},
     healthInsurance: null,
     meals: null,
     accommodation: null,

@@ -19,6 +19,7 @@ export type AdvancedEvaluationGoal =
 export type AdvancedEvaluationPeriod =
     | "week"
     | "month"
+    
     | "year";
 
 
@@ -62,8 +63,6 @@ export type AdvancedYesNoFormAnswer =
 
 // ADDITIONAL FACTOR IMPACT
 
-// Neutral is temporarily retained for the existing form.
-// It will be removed during the Additional Factors redesign.
 export type AdvancedFactorImpact =
     | "positive"
     | "negative"
@@ -308,6 +307,19 @@ export type AdvancedContractStability =
     | "temporarySeasonal"
     | "selfEmployed";
 
+// Paid holidays: days accrued per month.
+export type AdvancedPaidHolidaysInput = {
+    hasPaidHolidays: AdvancedAdditionalYesNoValue;
+    daysPerMonth: number | null;
+};
+
+
+// Employer pension contribution.
+export type AdvancedPensionContributionInput = {
+    hasPensionContribution: AdvancedAdditionalYesNoValue;
+    percentage: number | null;
+};
+
 
 // ============================================
 // CUSTOM ADDITIONAL FACTORS
@@ -327,28 +339,25 @@ export type AdvancedCustomFactor = {
 
 export type AdvancedAdditionalFactorsInput = {
 
-    // Number of paid holiday days per year.
-    paidHolidays: AdvancedAdditionalFactorAnswer<number>;
+    // Yes/No automatically determines the impact.
+    paidHolidays: AdvancedPaidHolidaysInput | null;
 
-    // Employer pension contribution as a percentage.
-    pensionContribution: AdvancedAdditionalFactorAnswer<number>;
+    // Yes/No automatically determines the impact.
+    pensionContribution: AdvancedPensionContributionInput | null;
 
-    healthInsurance: AdvancedAdditionalFactorAnswer<
-        AdvancedAdditionalYesNoValue
-    >;
+    // Yes = Positive, No = Negative.
+    healthInsurance: AdvancedAdditionalYesNoValue | null;
 
-    meals: AdvancedAdditionalFactorAnswer<
-        AdvancedAdditionalYesNoValue
-    >;
+    // Yes = Positive, No = Negative.
+    meals: AdvancedAdditionalYesNoValue | null;
 
-    accommodation: AdvancedAdditionalFactorAnswer<
-        AdvancedAdditionalYesNoValue
-    >;
+    // Yes = Positive, No = Negative.
+    accommodation: AdvancedAdditionalYesNoValue | null;
 
-    relocationAssistance: AdvancedAdditionalFactorAnswer<
-        AdvancedRelocationAssistance
-    >;
+    // None = Negative; Temporary/Permanent = Positive.
+    relocationAssistance: AdvancedRelocationAssistance | null;
 
+    // Requires an explicit Positive/Negative impact.
     contractStability: AdvancedAdditionalFactorAnswer<
         AdvancedContractStability
     >;
@@ -382,6 +391,11 @@ export type AdvancedAdditionalFactorSummaryItem = {
 
     impact: AdvancedFactorImpact;
 
+    // Optional numeric detail:
+    // - Paid holidays: days per month.
+    // - Pension contribution: employer percentage.
+    amount?: number;
+
     // Used only by custom factors.
     description?: string;
 };
@@ -407,8 +421,6 @@ export type AdvancedEvaluationInput = {
     career: AdvancedCareerInput;
     satisfaction: AdvancedSatisfactionInput;
 
-    // Temporarily nullable until the Additional Factors
-    // form is redesigned in Phase 4.
     additionalFactors: AdvancedAdditionalFactorsInput;
 };
 
@@ -514,18 +526,22 @@ export type AdvancedSatisfactionFormValues = {
 // ADDITIONAL FACTORS FORM VALUES
 // ============================================
 
-export type AdvancedPaidHolidaysFormAnswer =
-    AdvancedAdditionalFactorFormAnswer<string>;
+export type AdvancedPaidHolidaysFormAnswer = {
+    hasPaidHolidays: AdvancedAdditionalYesNoValue | null;
+    daysPerMonth: string;
+};
 
 
-export type AdvancedPensionContributionFormAnswer =
-    AdvancedAdditionalFactorFormAnswer<string>;
+export type AdvancedPensionContributionFormAnswer = {
+    hasPensionContribution: AdvancedAdditionalYesNoValue | null;
+    percentage: string;
+};
 
 
 export type AdvancedCustomFactorFormValue = {
     id: string;
     name: string;
-    impact: AdvancedFactorFormImpact;
+    impact: AdvancedFactorImpact;
     description: string;
 };
 
@@ -536,21 +552,13 @@ export type AdvancedAdditionalFactorsFormValues = {
 
     pensionContribution: AdvancedPensionContributionFormAnswer;
 
-    healthInsurance: AdvancedAdditionalFactorFormAnswer<
-        AdvancedAdditionalYesNoValue
-    >;
+    healthInsurance: AdvancedAdditionalYesNoValue | null;
 
-    meals: AdvancedAdditionalFactorFormAnswer<
-        AdvancedAdditionalYesNoValue
-    >;
+    meals: AdvancedAdditionalYesNoValue | null;
 
-    accommodation: AdvancedAdditionalFactorFormAnswer<
-        AdvancedAdditionalYesNoValue
-    >;
+    accommodation: AdvancedAdditionalYesNoValue | null;
 
-    relocationAssistance: AdvancedAdditionalFactorFormAnswer<
-        AdvancedRelocationAssistance
-    >;
+    relocationAssistance: AdvancedRelocationAssistance | null;
 
     contractStability: AdvancedAdditionalFactorFormAnswer<
         AdvancedContractStability

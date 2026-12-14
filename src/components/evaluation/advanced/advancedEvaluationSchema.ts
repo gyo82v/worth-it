@@ -311,15 +311,10 @@ const satisfactionSchema = z.object({
 });
 
 
-// ============================================
-// ADDITIONAL FACTORS — ANSWER HELPER
-// ============================================
 
-// Form input permits a null impact while the user is
-// selecting an answer. Successful validation requires
-// an explicit Positive or Negative impact.
-//
-// "excluded" is converted to null.
+ // ============================================
+ // ADDITIONAL FACTORS — ANSWER HELPER
+ // ============================================
 
 function createAdditionalFactorAnswerSchema<
     T extends z.ZodType
@@ -365,45 +360,34 @@ function createAdditionalFactorAnswerSchema<
 
 
 // ============================================
-// ADDITIONAL FACTORS — NUMERIC ANSWERS
+// ADDITIONAL FACTORS — OPTIONAL NUMBERS
 // ============================================
 
-const paidHolidaysValueSchema = z.string()
-    .trim()
-    .min(1, "required")
-    .refine(isValidDecimal, {
-        message: "invalidAmount",
-    })
-    .transform(parseDecimal);
+// Empty string becomes null.
+// Decimal values are allowed, for example 2.33 days/month.
 
-
-const pensionContributionValueSchema = z.string()
+const optionalDetailNumberSchema = z.string()
     .trim()
-    .min(1, "required")
-    .refine(isValidDecimal, {
-        message: "invalidAmount",
-    })
     .refine(
-        (value) => parseDecimal(value) <= 100,
-        { message: "maximumPercentage" }
+        (value) => value === "" || isValidDecimal(value),
+        { message: "invalidAmount" }
     )
-    .transform(parseDecimal);
-
-
-const paidHolidaysSchema =
-    createAdditionalFactorAnswerSchema(
-        paidHolidaysValueSchema
+    .transform((value) =>
+        value === "" ? null : parseDecimal(value)
     );
 
 
-const pensionContributionSchema =
-    createAdditionalFactorAnswerSchema(
-        pensionContributionValueSchema
+// Pension percentage must be between 0 and 100.
+
+const optionalPensionPercentageSchema =
+    optionalDetailNumberSchema.refine(
+        (value) => value === null || value <= 100,
+        { message: "maximumPercentage" }
     );
 
 
 // ============================================
-// ADDITIONAL FACTORS — YES / NO
+// ADDITIONAL FACTORS — BASIC OPTIONS
 // ============================================
 
 const yesNoValueSchema = z.enum([
@@ -411,24 +395,80 @@ const yesNoValueSchema = z.enum([
     "no",
 ]);
 
-const yesNoFactorSchema =
-    createAdditionalFactorAnswerSchema(
-        yesNoValueSchema
-    );
+
+// ============================================
+// ADDITIONAL FACTORS — PAID HOLIDAYS
+// ============================================
+
+const paidHolidaysSchema = z.object({
+
+    hasPaidHolidays: yesNoValueSchema.nullable(),
+
+    daysPerMonth: optionalDetailNumberSchema,
+
+}).transform((answer) => {
+
+    // No answer means the factor was left unanswered.
+    if (answer.hasPaidHolidays === null) {
+        return null;
+    }
+
+    return {
+        hasPaidHolidays: answer.hasPaidHolidays,
+
+        // Only retain the numeric detail when the answer is Yes.
+        daysPerMonth:
+            answer.hasPaidHolidays === "yes"
+                ? answer.daysPerMonth
+                : null,
+    };
+});
+
+
+// ============================================
+// ADDITIONAL FACTORS — PENSION
+// ============================================
+
+const pensionContributionSchema = z.object({
+
+    hasPensionContribution: yesNoValueSchema.nullable(),
+
+    percentage: optionalPensionPercentageSchema,
+
+}).transform((answer) => {
+
+    if (answer.hasPensionContribution === null) {
+        return null;
+    }
+
+    return {
+        hasPensionContribution: answer.hasPensionContribution,
+
+        // Only retain the numeric detail when the answer is Yes.
+        percentage:
+            answer.hasPensionContribution === "yes"
+                ? answer.percentage
+                : null,
+    };
+});
+
+
+// ============================================
+// ADDITIONAL FACTORS — YES / NO
+// ============================================
+
+const yesNoFactorSchema = yesNoValueSchema.nullable();
 
 
 // ============================================
 // ADDITIONAL FACTORS — RELOCATION
 // ============================================
 
-const relocationAssistanceSchema =
-    createAdditionalFactorAnswerSchema(
-        z.enum([
-            "none",
-            "temporary",
-            "permanent",
-        ])
-    );
+const relocationAssistanceSchema = z.enum([
+    "none",
+    "temporary",
+    "permanent",
+]).nullable();
 
 
 // ============================================
@@ -456,30 +496,17 @@ const customFactorSchema = z.object({
 
     name: z.string().trim().min(1, "required"),
 
-    impact: z.union([
-        impactSchema,
-        z.null(),
-    ]),
+    // Impact is required before a factor can be saved.
+    impact: impactSchema,
 
     description: z.string(),
 
-}).superRefine((factor, ctx) => {
-
-    if (factor.impact === null) {
-        ctx.addIssue({
-            code: "custom",
-            path: ["impact"],
-            message: "selectImpact",
-        });
-    }
-
-}).transform(({ description, impact, ...factor }) => {
+}).transform(({ description, ...factor }) => {
 
     const trimmedDescription = description.trim();
 
     return {
         ...factor,
-        impact: impact as "positive" | "negative",
         ...(trimmedDescription && {
             description: trimmedDescription,
         }),
@@ -511,6 +538,7 @@ const additionalFactorsSchema = z.object({
     customFactors: z.array(customFactorSchema),
 
 });
+
 
 
 // ============================================

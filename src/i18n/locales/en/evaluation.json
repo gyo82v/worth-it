@@ -808,7 +808,10 @@
       "name": "Name",
       "namePlaceholder": "e.g. Staff discounts",
       "description": "Description (optional)",
-      "descriptionPlaceholder": "Add more details if needed"
+      "descriptionPlaceholder": "Add more details if needed",
+      "save": "Save factor",
+      "cancel": "Cancel",
+      "edit": "Edit"
     },
     "validation": {
       "required": "Please enter a name."
