@@ -20,7 +20,6 @@ import {
 } from "@/utils/advancedEvaluation";
 
 import type {
-    AdvancedEvaluationResult,
     AdvancedAdditionalFactorSummaryItem,
     AdvancedFactorImpact,
 } from "@/types/advancedEvaluation";
@@ -244,19 +243,28 @@ function AdditionalFactorGroup({
 
                 let value: string;
 
-                if (factor.key === "paidHolidays") {
-                    value = `${formatNumber(Number(factor.value))} ${t("advanced.results.daysPerYear")}`;
-                } else if (factor.key === "pensionContribution") {
-                    value = `${formatNumber(Number(factor.value))}%`;
-                } else if (factor.key === "custom") {
-                    value = t(
-                        `advanced.additionalFactors.impacts.${factor.impact}`
-                    );
-                } else {
-                    value = t(
-                        `advanced.additionalFactors.options.${factor.value}`
-                    );
-                }
+                if (
+    factor.key === "paidHolidays" ||
+    factor.key === "pensionContribution"
+) {
+    value = t(`advanced.additionalFactors.options.${factor.value}`);
+
+    if (factor.amount !== undefined) {
+        const amount = formatNumber(Number(factor.amount));
+
+        if (factor.key === "paidHolidays") {
+            value += ` (${amount} ${t("advanced.results.daysPerMonth", {
+                defaultValue: "days/month",
+            })})`;
+        } else {
+            value += ` (${amount}%)`;
+        }
+    }
+} else if (factor.key === "custom") {
+    value = t(`advanced.additionalFactors.impacts.${factor.impact}`);
+} else {
+    value = t(`advanced.additionalFactors.options.${factor.value}`);
+}
 
                 return (
                     <View

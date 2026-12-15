@@ -16,7 +16,6 @@ import {
     AppText,
     Button,
 } from "@/components/ui";
-import AdvancedReviewSection from "./advanced/AdvancedReviewSection";
 
 import FinancialSection from "./advanced/FinancialSection";
 import CareerSection from "./advanced/CareerSection";
@@ -33,11 +32,15 @@ import {
 import { useAdvancedEvaluationFlow } from "@/providers/AdvancedEvaluationFlowProvider";
 
 import { calculateAdvancedEvaluationResult } from "@/utils/advancedEvaluation";
+import AdvancedReviewSection, {
+    type AdvancedReviewStep,
+} from "./advanced/AdvancedReviewSection";
 
 import type {
     AdvancedEvaluationFormValues,
     AdvancedEvaluationInput,
 } from "@/types/advancedEvaluation";
+
 
 
 // ============================================
@@ -60,10 +63,9 @@ export default function AdvancedEvaluation() {
         setResult,
     } = useAdvancedEvaluationFlow();
 
-
-    const [currentStep, setCurrentStep] =
-        useState<EvaluationStep>(0);
-
+    const [currentStep, setCurrentStep] = useState<EvaluationStep>(0);
+    
+    const [isEditingFromReview, setIsEditingFromReview] = useState(false);
 
     // ========================================
     // ROUTE PROTECTION
@@ -203,6 +205,24 @@ export default function AdvancedEvaluation() {
             Math.max(previous - 1, 0) as EvaluationStep
         );
     }
+
+    function handleEditSection(step: AdvancedReviewStep) {
+    setIsEditingFromReview(true);
+    setCurrentStep(step);
+}
+
+
+async function handleReturnToReview() {
+
+    const isValid = await methods.trigger(
+        stepFields[currentStep as 0 | 1 | 2 | 3]
+    );
+
+    if (!isValid) return;
+
+    setIsEditingFromReview(false);
+    setCurrentStep(4);
+}
 
 
     // ========================================
@@ -349,60 +369,127 @@ export default function AdvancedEvaluation() {
 
                     {currentStep === 4 && (
                       <AdvancedReviewSection
-                        onEdit={(step) => setCurrentStep(step)}
+                        onEdit={handleEditSection}
                       />
                     )}
 
 
                     {/* ================================== */}
-                    {/* NAVIGATION BUTTONS */}
-                    {/* ================================== */}
+{/* NAVIGATION BUTTONS */}
+{/* ================================== */}
 
-                    <View className="flex-row gap-3 pt-2">
+<View className="gap-3 pt-2">
 
-                        {currentStep > 0 && (
-                            <View className="flex-1">
-                                <Button
-                                    fullWidth
-                                    size="lg"
-                                    variant="secondary"
-                                    onPress={handleBack}
-                                >
-                                    {t("advanced.flow.back")}
-                                </Button>
-                            </View>
-                        )}
+    {/* ADDITIONAL FACTORS — NORMAL FLOW */}
 
+    {currentStep === 3 && !isEditingFromReview ? (
 
-                        <View className="flex-1">
+        <>
 
-                            {currentStep < 4 ? (
+            <View className="flex-row gap-3">
 
-                                <Button
-                                    fullWidth
-                                    size="lg"
-                                    onPress={handleNext}
-                                >
-                                    {currentStep === 3
-                                        ? t("advanced.flow.review")
-                                        : t("advanced.flow.next")}
-                                </Button>
+                <View className="flex-1">
+                    <Button
+                        fullWidth
+                        size="lg"
+                        variant="secondary"
+                        onPress={handleBack}
+                    >
+                        {t("advanced.flow.back")}
+                    </Button>
+                </View>
 
-                            ) : (
+                <View className="flex-1">
+                    <Button
+                        fullWidth
+                        size="lg"
+                        variant="secondary"
+                        onPress={handleNext}
+                    >
+                        {t("advanced.flow.review")}
+                    </Button>
+                </View>
 
-                                <Button
-                                    fullWidth
-                                    size="lg"
-                                    onPress={methods.handleSubmit(onSubmit)}
-                                >
-                                    {t("advanced.flow.calculate")}
-                                </Button>
+            </View>
 
-                            )}
+            <Button
+                fullWidth
+                size="lg"
+                onPress={methods.handleSubmit(onSubmit)}
+            >
+                {t("advanced.flow.viewResults", {
+                    defaultValue: "View results",
+                })}
+            </Button>
 
-                        </View>
+        </>
 
-                    </View>
+    ) : isEditingFromReview ? (
+
+        /* RETURN TO REVIEW AFTER EDITING */
+
+        <Button
+            fullWidth
+            size="lg"
+            onPress={handleReturnToReview}
+        >
+            {t("advanced.flow.returnToReview", {
+                defaultValue: "Back to review",
+            })}
+        </Button>
+
+    ) : (
+
+        /* NORMAL NAVIGATION AND REVIEW SCREEN */
+
+        <View className="flex-row gap-3">
+
+            {currentStep > 0 && (
+                <View className="flex-1">
+                    <Button
+                        fullWidth
+                        size="lg"
+                        variant="secondary"
+                        onPress={handleBack}
+                    >
+                        {t("advanced.flow.back")}
+                    </Button>
+                </View>
+            )}
+
+            <View className="flex-1">
+
+                {currentStep < 4 ? (
+
+                    <Button
+                        fullWidth
+                        size="lg"
+                        onPress={handleNext}
+                    >
+                        {t("advanced.flow.next")}
+                    </Button>
+
+                ) : (
+
+                    <Button
+                        fullWidth
+                        size="lg"
+                        onPress={methods.handleSubmit(onSubmit)}
+                    >
+                        {t("advanced.flow.viewResults", {
+                            defaultValue: "View results",
+                        })}
+                    </Button>
+
+                )}
+
+            </View>
+
+        </View>
+
+    )}
+
+</View>
 
                 </View>
 
