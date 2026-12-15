@@ -4,6 +4,7 @@ import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
+import OverallResultCard from "@/components/evaluation/shared/OverallResultCard";
 
 import {
     AppScreen,
@@ -343,6 +344,20 @@ export default function AdvancedResults() {
                     ? t("advanced.results.targetNotMet")
                     : t("advanced.results.targetUnavailable");
 
+    const financialTargetColor =
+    financial.financialRequirementMet === true
+        ? theme.success
+        : financial.financialRequirementMet === false
+            ? theme.warning
+            : theme.muted;
+
+const financialTargetIcon =
+    financial.financialRequirementMet === true
+        ? "checkmark-circle"
+        : financial.financialRequirementMet === false
+            ? "alert-circle"
+            : "information-circle-outline";
+
 
     const additionalSummary =
         prepareAdvancedAdditionalFactorsSummary(
@@ -376,67 +391,19 @@ export default function AdvancedResults() {
                 </View>
 
 
-                {/* ================================== */}
-                {/* OVERALL RESULT */}
-                {/* ================================== */}
+               {/*OVERALL RESULT */}
 
-                <View
-                    className="items-center gap-3 rounded-2xl border p-6"
-                    style={{
-                        backgroundColor: theme.surface,
-                        borderColor: theme.border,
-                    }}
-                >
-
-                    <AppText
-                        variant="label"
-                        color="muted"
-                    >
-                        {t("advanced.results.overallScore")}
-                    </AppText>
-
-
-                    <AppText
-                        variant="h1"
-                        color={overallScore === null ? "muted" : "primary"}
-                        style={{
-                            fontSize: 44,
-                            lineHeight: 52,
-                        }}
-                    >
-                        {overallScore === null
-                            ? "—"
-                            : `${Math.round(overallScore)}/100`}
-                    </AppText>
-
-
-                    <AppText
-                        variant="title"
-                        color="primary"
-                        align="center"
-                    >
-                        {verdict
-                            ? t(`advanced.results.verdicts.${verdict}`)
-                            : t("advanced.results.noVerdict")}
-                    </AppText>
-
-
-                    <AppText
-                        variant="bodySmall"
-                        color="muted"
-                        align="center"
-                    >
-                        {overallScore === null
-                            ? t("advanced.results.scoreUnavailable")
-                            : t("advanced.results.verdictDescription")}
-                    </AppText>
-
-                    <ResultMetric
-                       label={t("advanced.results.mainPriority")}
-                       value={t(`advanced.setup.goals.${mainGoal}`)}
-                    />
-
-                </View>
+                <OverallResultCard
+                    score={overallScore}
+                    scoreLabel={t("advanced.results.overallScore")}
+                    verdictLabel={ verdict
+                      ? t(`advanced.results.verdicts.${verdict}`)
+                      : t("advanced.results.noVerdict")}
+                    priorityLabel={t("advanced.results.mainPriority")}
+                    priorityValue={t(`advanced.setup.goals.${mainGoal}`)}
+                    unavailableMessage={
+                    overallScore === null ? t("advanced.results.scoreUnavailable") : null}  
+                />
 
 
                 {/* ================================== */}
@@ -479,6 +446,11 @@ export default function AdvancedResults() {
                         score={financial.financialScore}
                         criteria={financial.financialScore === null ? 0 : 1}
                     />
+
+                    <View
+    className="h-px w-full"
+    style={{ backgroundColor: theme.divider }}
+/>
 
 
                     <ResultMetric
@@ -529,29 +501,47 @@ export default function AdvancedResults() {
                         }
                     />
 
+                    <View
+    className="h-px w-full"
+    style={{ backgroundColor: theme.divider }}
+/>
 
-                    <View className="gap-1">
 
-                        <AppText variant="caption" color="muted">
-                            {t("advanced.results.financialTarget")}
-                        </AppText>
+                    <View className="gap-2">
 
-                        <AppText variant="label">
-                            {financialTargetStatus}
-                        </AppText>
+    <AppText variant="caption" color="muted">
+        {t("advanced.results.financialTarget")}
+    </AppText>
 
-                        {minimumHourlyEarnings !== null && (
-                            <AppText variant="bodySmall" color="muted">
-                                {t("advanced.results.minimumTarget", {
-                                    target: formatCurrency(
-                                        minimumHourlyEarnings,
-                                        currency
-                                    ),
-                                })}
-                            </AppText>
-                        )}
+    <View className="flex-row items-center gap-2">
 
-                    </View>
+        <Ionicons
+            name={financialTargetIcon as any}
+            size={20}
+            color={financialTargetColor}
+        />
+
+        <AppText
+            variant="label"
+            style={{ color: financialTargetColor }}
+        >
+            {financialTargetStatus}
+        </AppText>
+
+    </View>
+
+    {minimumHourlyEarnings !== null && (
+        <AppText variant="bodySmall" color="muted">
+            {t("advanced.results.minimumTarget", {
+                target: formatCurrency(
+                    minimumHourlyEarnings,
+                    currency
+                ),
+            })}
+        </AppText>
+    )}
+
+</View>
 
                 </ResultCard>
 
