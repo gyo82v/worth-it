@@ -8,6 +8,8 @@ import {
     ViewStyle,
 } from "react-native";
 
+import type { ReactNode } from "react";
+
 import { useTheme } from "@/theme";
 
 import AppText from "../AppText";
@@ -17,6 +19,7 @@ export interface TextFieldProps extends Omit<
     "style" | "value" | "onChangeText"
 > {
     label?: string;
+    labelAccessory?: ReactNode;
 
     value: string;
     onChangeText: (value: string) => void;
@@ -34,6 +37,7 @@ export default function TextField({
     value,
     onChangeText,
     helperText,
+    labelAccessory,
     error,
     containerStyle,
     inputStyle,
@@ -63,9 +67,13 @@ export default function TextField({
         >
             {/* Label */}
             {label && (
+              <View className="flex-row flex-wrap items-center gap-2">
                 <AppText variant="label">
-                    {label}
+                  {label}
                 </AppText>
+
+               {labelAccessory}
+              </View>
             )}
 
             {/* Input container */}

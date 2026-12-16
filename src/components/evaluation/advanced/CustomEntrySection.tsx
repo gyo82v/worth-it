@@ -5,6 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 
 import { AppText, TextField } from "@/components/ui";
 import { useTheme } from "@/theme";
+import FieldRequirement from "@/components/evaluation/shared/FieldRequirement";
 
 
 export interface CustomEntry {
@@ -25,6 +26,7 @@ interface CustomEntrySectionProps {
     cancelLabel: string;
     editLabel: string;
     removeLabel: string;
+    requiredLabel: string;
 
     nameLabel: string;
     namePlaceholder: string;
@@ -58,6 +60,7 @@ export default function CustomEntrySection({
     valuePlaceholder,
     valueSuffix,
     requiredError,
+    requiredLabel,
     invalidAmountError,
     onAdd,
     onUpdate,
@@ -157,81 +160,97 @@ export default function CustomEntrySection({
 
             {/* SAVED ENTRIES */}
 
-            {entries.map((entry) => (
+{entries.map((entry, index) => (
 
-                <View
-                    key={entry.id}
-                    className="flex-row items-center gap-2 rounded-lg border p-3"
-                    style={{
-                        borderColor: theme.border,
-                        backgroundColor: theme.surfaceSecondary,
-                    }}
-                >
+    <View key={entry.id}>
 
-                    <Pressable
-                        onPress={() => openEditEntry(entry)}
-                        accessibilityRole="button"
-                        accessibilityLabel={`${editLabel}: ${entry.name}`}
-                        className="flex-1 flex-row items-center gap-3"
-                    >
-                        <View className="flex-1 gap-1">
-                            <AppText variant="label">
-                                {entry.name}
-                            </AppText>
+        {index > 0 && (
+            <View
+                className="h-px my-2"
+                style={{
+                    backgroundColor: theme.divider,
+                }}
+            />
+        )}
 
-                            <AppText variant="caption" color="muted">
-                                {entry.value}
-                                {valueSuffix ? ` ${valueSuffix}` : ""}
-                            </AppText>
-                        </View>
+        <View className="flex-row items-center gap-2 py-1">
 
-                        <Ionicons
-                            name="pencil-outline"
-                            size={17}
-                            color={theme.muted}
-                        />
-                    </Pressable>
+            <Pressable
+                onPress={() => openEditEntry(entry)}
+                accessibilityRole="button"
+                accessibilityLabel={`${editLabel}: ${entry.name}`}
+                className="flex-1 flex-row items-center gap-3"
+            >
 
+                <View className="flex-1 gap-1">
 
-                    <Pressable
-                        onPress={() => handleRemove(entry.id)}
-                        accessibilityRole="button"
-                        accessibilityLabel={`${removeLabel}: ${entry.name}`}
-                        className="min-h-9 min-w-9 items-center justify-center"
-                    >
-                        <Ionicons
-                            name="trash-outline"
-                            size={17}
-                            color="#D97706"
-                        />
-                    </Pressable>
+                    <AppText variant="label">
+                        {entry.name}
+                    </AppText>
+
+                    <AppText variant="bodySmall" color="muted">
+                        {entry.value}
+                        {valueSuffix ? ` ${valueSuffix}` : ""}
+                    </AppText>
 
                 </View>
 
-            ))}
+                <Ionicons
+                    name="pencil-outline"
+                    size={18}
+                    color={theme.muted}
+                />
+
+            </Pressable>
+
+            <Pressable
+                onPress={() => handleRemove(entry.id)}
+                accessibilityRole="button"
+                accessibilityLabel={`${removeLabel}: ${entry.name}`}
+                className="h-9 w-9 items-center justify-center rounded-lg"
+                style={{
+                    backgroundColor: theme.surfaceSecondary,
+                }}
+            >
+                <Ionicons
+                    name="trash-outline"
+                    size={17}
+                    color={theme.error}
+                />
+            </Pressable>
+
+        </View>
+
+    </View>
+
+))}
 
 
-            {/* ADD ENTRY BUTTON */}
+           {/* ADD ENTRY BUTTON */}
 
-            {!isEditorOpen && (
+{!isEditorOpen && (
 
-                <Pressable
-                    onPress={openNewEntry}
-                    accessibilityRole="button"
-                    className="flex-row items-center gap-2 self-start py-2"
-                >
-                    <Ionicons
-                        name="add-circle-outline"
-                        size={19}
-                        color={theme.primary}
-                    />
+    <Pressable
+        onPress={openNewEntry}
+        accessibilityRole="button"
+        className="flex-row items-center gap-2 self-start rounded-lg border px-3 py-2"
+        style={{
+            borderColor: theme.divider,
+            backgroundColor: theme.surfaceSecondary,
+        }}
+    >
+        <Ionicons
+            name="add"
+            size={19}
+            color={theme.primary}
+        />
 
-                    <AppText variant="label" color="primary">
-                        {addLabel}
-                    </AppText>
-                </Pressable>
+        <AppText variant="label" color="primary">
+            {addLabel}
+        </AppText>
+    </Pressable>
 
-            )}
+)}
 
 
             {/* EXPANDABLE EDITOR */}
@@ -242,7 +261,7 @@ export default function CustomEntrySection({
                     className="gap-3 rounded-xl border p-3"
                     style={{
                         borderColor: theme.border,
-                        backgroundColor: theme.surface,
+                        backgroundColor: theme.surfaceSecondary,
                     }}
                 >
 
@@ -271,36 +290,46 @@ export default function CustomEntrySection({
 
                     </View>
 
+<TextField
+    label={nameLabel}
+    labelAccessory={
+        <FieldRequirement
+            type="required"
+            label={requiredLabel}
+        />
+    }
+    value={name}
+    onChangeText={(text) => {
+        setName(text);
+        setNameError(false);
+    }}
+    placeholder={namePlaceholder}
+    error={nameError ? requiredError : undefined}
+/>
 
-                    <TextField
-                        label={nameLabel}
-                        value={name}
-                        onChangeText={(text) => {
-                            setName(text);
-                            setNameError(false);
-                        }}
-                        placeholder={namePlaceholder}
-                        error={nameError ? requiredError : undefined}
-                    />
-
-
-                    <TextField
-                        label={valueLabel}
-                        value={value}
-                        onChangeText={(text) => {
-                            setValue(text);
-                            setValueError(false);
-                        }}
-                        placeholder={valuePlaceholder}
-                        keyboardType="decimal-pad"
-                        error={
-                            valueError
-                                ? value.trim()
-                                    ? invalidAmountError
-                                    : requiredError
-                                : undefined
-                        }
-                    />
+<TextField
+    label={valueLabel}
+    labelAccessory={
+        <FieldRequirement
+            type="required"
+            label={requiredLabel}
+        />
+    }
+    value={value}
+    onChangeText={(text) => {
+        setValue(text);
+        setValueError(false);
+    }}
+    placeholder={valuePlaceholder}
+    keyboardType="decimal-pad"
+    error={
+        valueError
+            ? value.trim()
+                ? invalidAmountError
+                : requiredError
+            : undefined
+    }
+/>
 
 
                     <Pressable

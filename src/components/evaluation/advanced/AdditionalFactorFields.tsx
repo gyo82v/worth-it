@@ -12,6 +12,8 @@ import type {
     AdvancedFactorFormImpact,
     AdvancedFactorImpact,
 } from "@/types/advancedEvaluation";
+import ThumbsSelector from "@/components/ui/ThumbsSelector";
+import FieldRequirement from "@/components/evaluation/shared/FieldRequirement";
 
 // ============================================
 // CHOICE FIELD
@@ -153,55 +155,60 @@ export interface ImpactOption {
     label: string;
 }
 
+// ============================================
+// IMPACT SELECTOR
+// ============================================
+
 export function ImpactSelector({
     label,
     value,
-    options,
     onChange,
+    requiredLabel
 }: {
     label: string;
+    requiredLabel: string;
     value: AdvancedFactorFormImpact;
-    options: ImpactOption[];
     onChange: (value: AdvancedFactorImpact) => void;
 }) {
+    const { t } = useTranslation("evaluation");
     const { theme } = useTheme();
 
     return (
-        <View className="gap-2">
+    <View className="gap-2">
+
+        <View className="flex-row items-center gap-2">
+
             <AppText variant="caption" color="muted">
                 {label}
             </AppText>
 
-            <View className="flex-row flex-wrap gap-2">
-                {options.map((option) => {
-                    const selected = value === option.value;
+            <FieldRequirement
+                type="required"
+                label={requiredLabel}
+            />
 
-                    return (
-                        <Pressable
-                            key={option.value}
-                            onPress={() => onChange(option.value)}
-                            accessibilityRole="radio"
-                            accessibilityState={{ checked: selected }}
-                            className="rounded-full border px-3 py-2"
-                            style={{
-                                borderColor: selected
-                                    ? theme.primary
-                                    : theme.border,
-                                backgroundColor: selected
-                                    ? theme.surfaceSecondary
-                                    : "transparent",
-                            }}
-                        >
-                            <AppText
-                                variant="caption"
-                                color={selected ? "primary" : "muted"}
-                            >
-                                {option.label}
-                            </AppText>
-                        </Pressable>
-                    );
-                })}
-            </View>
         </View>
-    );
+
+        <ThumbsSelector
+            value={value}
+            onChange={onChange}
+            size="md"
+            colors={{
+                positive: {
+                    foreground: theme.success,
+                    background: theme.surfaceSecondary,
+                },
+                negative: {
+                    foreground: theme.warning,
+                    background: theme.surfaceSecondary,
+                },
+            }}
+            labels={{
+                positive: t("advanced.additionalFactors.impacts.positive"),
+                negative: t("advanced.additionalFactors.impacts.negative"),
+            }}
+        />
+
+    </View>
+);
 }

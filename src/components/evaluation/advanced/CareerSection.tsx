@@ -5,7 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 
 import FormDivider from "../quick/FormDivider";
-import FormSectionHeading from "../quick/FormSectionHeading";
+import EvaluationSectionHeading from "@/components/evaluation/shared/EvaluationSectionHeading";
 
 import { AppText } from "@/components/ui";
 import { useTheme } from "@/theme";
@@ -161,7 +161,7 @@ export default function CareerSection() {
 
             {/* SECTION HEADING */}
 
-            <FormSectionHeading
+            <EvaluationSectionHeading
                 title={t("advanced.career.title")}
                 icon="chart-line"
             />

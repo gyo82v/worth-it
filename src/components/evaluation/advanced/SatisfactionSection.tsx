@@ -4,7 +4,7 @@ import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import FormDivider from "../quick/FormDivider";
-import FormSectionHeading from "../quick/FormSectionHeading";
+import EvaluationSectionHeading from "@/components/evaluation/shared/EvaluationSectionHeading";
 
 import AdvancedRatingQuestion, {
     type AdvancedRatingScale,
@@ -61,7 +61,7 @@ export default function SatisfactionSection() {
 
             {/* SECTION HEADING */}
 
-            <FormSectionHeading
+            <EvaluationSectionHeading
                 title={t("advanced.satisfaction.title")}
                 icon="heart"
             />

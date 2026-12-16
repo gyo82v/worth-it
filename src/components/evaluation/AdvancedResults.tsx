@@ -1,6 +1,6 @@
 
-import { useEffect } from "react";
-import { View } from "react-native";
+import { useEffect, useState } from "react";
+import { View, Platform, Share } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -22,8 +22,11 @@ import {
 
 import type {
     AdvancedAdditionalFactorSummaryItem,
-    AdvancedFactorImpact,
 } from "@/types/advancedEvaluation";
+import EvaluationResultActions from "@/components/evaluation/shared/EvaluationResultActions";
+import {
+    createAdvancedEvaluationShareSummary,
+} from "@/utils/sharing/advancedEvaluationShare";
 
 
 // ============================================
@@ -199,95 +202,140 @@ function AreaScore({
 
 
 // ============================================
-// ADDITIONAL FACTOR GROUP
+// ADDITIONAL FACTOR ITEM
 // ============================================
 
-function AdditionalFactorGroup({
-    title,
-    impact,
-    items,
+function AdditionalFactorItem({
+    factor,
 }: {
-    title: string;
-    impact: AdvancedFactorImpact;
-    items: AdvancedAdditionalFactorSummaryItem[];
+    factor: AdvancedAdditionalFactorSummaryItem;
 }) {
     const { t } = useTranslation("evaluation");
     const { theme } = useTheme();
 
-    if (items.length === 0) return null;
+    const isPositive = factor.impact === "positive";
 
-    const icons = {
-        positive: "add-circle-outline",
-        negative: "remove-circle-outline",
-    } as const;
+    const iconName = isPositive
+        ? "thumbs-up-outline"
+        : "thumbs-down-outline";
+
+    const iconColor = isPositive
+        ? theme.success
+        : theme.warning;
+
+    const label = factor.key === "custom"
+        ? String(factor.value)
+        : t(
+            `advanced.additionalFactors.questions.${factor.key}.title`
+        );
+
+    let detail: string | null = null;
+
+    switch (factor.key) {
+        case "paidHolidays":
+            if (factor.amount !== undefined) {
+                detail = `${formatNumber(factor.amount)} ${t(
+                    "advanced.results.daysPerMonth",
+                    { defaultValue: "days/month" }
+                )}`;
+            }
+            break;
+
+        case "pensionContribution":
+            if (factor.amount !== undefined) {
+                detail = `${formatNumber(factor.amount)}%`;
+            }
+            break;
+
+        case "relocationAssistance":
+            if (factor.value !== "none") {
+                detail = t(
+                    `advanced.additionalFactors.options.${factor.value}`
+                );
+            }
+            break;
+
+        case "contractStability":
+            detail = t(
+                `advanced.additionalFactors.options.${factor.value}`
+            );
+            break;
+
+        case "custom":
+            detail = factor.description?.trim() || null;
+            break;
+
+        default:
+            break;
+    }
 
     return (
-        <View className="gap-2">
-            <View className="flex-row items-center gap-2">
-                <Ionicons
-                    name={icons[impact]}
-                    size={18}
-                    color={theme.primary}
-                />
+        <View className="flex-row items-start gap-3">
 
-                <AppText variant="label">
-                    {title}
-                </AppText>
+            <View className="pt-0.5">
+                <Ionicons
+                    name={iconName}
+                    size={21}
+                    color={iconColor}
+                />
             </View>
 
-            {items.map((factor) => {
-                const label = factor.key === "custom"
-                    ? String(factor.value)
-                    : t(
-                        `advanced.additionalFactors.questions.${factor.key}.title`
-                    );
+            <View className="flex-1 gap-1">
 
-                let value: string;
+                <AppText variant="label">
+                    {label}
+                </AppText>
 
-                if (
-    factor.key === "paidHolidays" ||
-    factor.key === "pensionContribution"
-) {
-    value = t(`advanced.additionalFactors.options.${factor.value}`);
+                {detail && (
+                    <AppText
+                        variant="caption"
+                        color="muted"
+                    >
+                        {detail}
+                    </AppText>
+                )}
 
-    if (factor.amount !== undefined) {
-        const amount = formatNumber(Number(factor.amount));
+            </View>
 
-        if (factor.key === "paidHolidays") {
-            value += ` (${amount} ${t("advanced.results.daysPerMonth", {
-                defaultValue: "days/month",
-            })})`;
-        } else {
-            value += ` (${amount}%)`;
-        }
-    }
-} else if (factor.key === "custom") {
-    value = t(`advanced.additionalFactors.impacts.${factor.impact}`);
-} else {
-    value = t(`advanced.additionalFactors.options.${factor.value}`);
+        </View>
+    );
 }
 
-                return (
-                    <View
-                        key={factor.id}
-                        className="gap-1"
-                    >
-                        <ResultMetric
-                            label={label}
-                            value={value}
-                        />
 
-                        {factor.description && (
-                            <AppText
-                                variant="caption"
-                                color="muted"
-                            >
-                                {factor.description}
-                            </AppText>
-                        )}
-                    </View>
-                );
-            })}
+// ============================================
+// ADDITIONAL FACTORS LIST
+// ============================================
+
+function AdditionalFactorsList({
+    items,
+}: {
+    items: AdvancedAdditionalFactorSummaryItem[];
+}) {
+    const { theme } = useTheme();
+
+    return (
+        <View className="gap-3">
+
+            {items.map((factor, index) => (
+                <View
+                    key={factor.id}
+                    className="gap-3"
+                >
+
+                    {index > 0 && (
+                        <View
+                            className="h-px w-full"
+                            style={{
+                                backgroundColor: theme.divider,
+                            }}
+                        />
+                    )}
+
+                    <AdditionalFactorItem factor={factor} />
+
+                </View>
+            ))}
+
         </View>
     );
 }
@@ -306,6 +354,10 @@ export default function AdvancedResults() {
     const { theme } = useTheme();
 
     const { result } = useAdvancedEvaluationFlow();
+
+    const [includeFinancialDetails, setIncludeFinancialDetails] = useState(false);
+
+    const [shareFeedback, setShareFeedback] = useState("");
 
 
     // ========================================
@@ -364,6 +416,218 @@ const financialTargetIcon =
             input.additionalFactors
         );
 
+    const additionalFactors = additionalSummary
+    ? [
+        ...additionalSummary.positive,
+        ...additionalSummary.negative,
+    ]
+    : [];
+
+    // ========================================
+// SHARE SUMMARY
+// ========================================
+
+function createShareSummary(): string {
+
+    const financialDetails = includeFinancialDetails
+        ? [
+            {
+                label: t("advanced.results.effectiveHourlyEarnings"),
+                value:
+                    financial.effectiveHourlyEarnings === null
+                        ? t("advanced.results.unavailable")
+                        : formatCurrency(
+                            financial.effectiveHourlyEarnings,
+                            currency
+                        ),
+            },
+            {
+                label: t("advanced.results.totalIncome"),
+                value:
+                    financial.totalIncomeAfterTax === null
+                        ? t("advanced.results.unavailable")
+                        : formatCurrency(
+                            financial.totalIncomeAfterTax,
+                            currency
+                        ),
+            },
+            {
+                label: t("advanced.results.totalExpenses"),
+                value:
+                    financial.totalJobExpenses === null
+                        ? t("advanced.results.unavailable")
+                        : formatCurrency(
+                            financial.totalJobExpenses,
+                            currency
+                        ),
+            },
+            {
+                label: t("advanced.results.netEarnings"),
+                value:
+                    financial.netEarningsAfterJobExpenses === null
+                        ? t("advanced.results.unavailable")
+                        : formatCurrency(
+                            financial.netEarningsAfterJobExpenses,
+                            currency
+                        ),
+            },
+            {
+                label: t("advanced.results.committedHours"),
+                value:
+                    financial.totalCommittedHours === null
+                        ? t("advanced.results.unavailable")
+                        : `${formatNumber(financial.totalCommittedHours)} h`,
+            },
+            {
+                label: t("advanced.results.financialTarget"),
+                value: financialTargetStatus,
+            },
+        ]
+        : undefined;
+
+    return createAdvancedEvaluationShareSummary({
+        overallScore,
+        verdictLabel: verdict
+            ? t(`advanced.results.verdicts.${verdict}`)
+            : null,
+        mainPriority: t(`advanced.setup.goals.${mainGoal}`),
+
+        areaScores: {
+            financial: financial.financialScore,
+            career: career.score,
+            satisfaction: satisfaction.score,
+        },
+
+        financialDetails,
+
+        labels: {
+            title: t("advanced.results.title"),
+            overallScore: t("advanced.results.overallScore"),
+            unavailable: t("advanced.results.unavailable"),
+            mainPriority: t("advanced.results.mainPriority"),
+            areaBreakdown: t(
+                "advanced.results.share.areaBreakdown",
+                { defaultValue: "Evaluation breakdown" }
+            ),
+            financial: t("advanced.results.areas.financial"),
+            career: t("advanced.results.areas.career"),
+            satisfaction: t("advanced.results.areas.satisfaction"),
+            financialDetails: t(
+                "advanced.results.share.financialDetails",
+                { defaultValue: "Financial details" }
+            ),
+            footer: t(
+                "advanced.results.share.footer",
+                { defaultValue: "Created with Worth It" }
+            ),
+        },
+    });
+}
+
+
+// ========================================
+// SHARE HANDLER
+// ========================================
+
+async function handleShare() {
+
+    const message = createShareSummary();
+
+    const shareTitle = t("advanced.results.title");
+
+    setShareFeedback("");
+
+    try {
+
+        // WEB SHARING
+
+        if (Platform.OS === "web") {
+
+            if (typeof navigator !== "undefined") {
+
+                const webNavigator = navigator as Navigator & {
+                    share?: (data: {
+                        title?: string;
+                        text?: string;
+                    }) => Promise<void>;
+
+                    clipboard?: {
+                        writeText: (text: string) => Promise<void>;
+                    };
+                };
+
+                // Native browser sharing, when available.
+                if (webNavigator.share) {
+
+                    await webNavigator.share({
+                        title: shareTitle,
+                        text: message,
+                    });
+
+                    return;
+                }
+
+                // Clipboard fallback.
+                if (webNavigator.clipboard?.writeText) {
+
+                    await webNavigator.clipboard.writeText(message);
+
+                    setShareFeedback(
+                        t("advanced.results.share.copied", {
+                            defaultValue: "Copied to clipboard.",
+                        })
+                    );
+
+                    return;
+                }
+            }
+
+            setShareFeedback(
+                t("advanced.results.share.unavailable", {
+                    defaultValue: "Sharing is unavailable on this device.",
+                })
+            );
+
+            return;
+        }
+
+        // ANDROID / IOS SHARING
+
+        await Share.share({
+            title: shareTitle,
+            message,
+        });
+
+    } catch (error) {
+
+        console.error("Failed to share advanced evaluation:", error);
+
+        setShareFeedback(
+            t("advanced.results.share.failed", {
+                defaultValue: "Unable to share this result.",
+            })
+        );
+    }
+}
+
+
+// ========================================
+// SAVE HANDLER (TEMPORARY)
+// ========================================
+
+function handleSave() {
+    console.log("Save Advanced Evaluation: Firebase implementation pending.");
+}
+
+
+// ========================================
+// FINISH HANDLER
+// ========================================
+
+function handleFinish() {
+    router.replace("/");
+}
+
 
     // ========================================
     // RENDER
@@ -395,14 +659,11 @@ const financialTargetIcon =
 
                 <OverallResultCard
                     score={overallScore}
-                    scoreLabel={t("advanced.results.overallScore")}
                     verdictLabel={ verdict
                       ? t(`advanced.results.verdicts.${verdict}`)
                       : t("advanced.results.noVerdict")}
                     priorityLabel={t("advanced.results.mainPriority")}
                     priorityValue={t(`advanced.setup.goals.${mainGoal}`)}
-                    unavailableMessage={
-                    overallScore === null ? t("advanced.results.scoreUnavailable") : null}  
                 />
 
 
@@ -585,46 +846,62 @@ const financialTargetIcon =
                 {/* ================================== */}
 
                 <ResultCard
-                    title={t("advanced.results.additionalFactors")}
-                >
-
-                    {additionalSummary === null ||
-(
-    additionalSummary.positive.length === 0 &&
-    additionalSummary.negative.length === 0
-) ? (
-    <AppText color="muted">
-        {t("advanced.results.noAdditionalFactors")}
-    </AppText>
-) : (
-    <View className="gap-4">
-        <AdditionalFactorGroup
-            title={t("advanced.additionalFactors.impacts.positive")}
-            impact="positive"
-            items={additionalSummary.positive}
+    title={t("advanced.results.additionalFactors")}
+>
+    {additionalFactors.length === 0 ? (
+        <AppText color="muted">
+            {t("advanced.results.noAdditionalFactors")}
+        </AppText>
+    ) : (
+        <AdditionalFactorsList
+            items={additionalFactors}
         />
-
-        <AdditionalFactorGroup
-            title={t("advanced.additionalFactors.impacts.negative")}
-            impact="negative"
-            items={additionalSummary.negative}
-        />
-    </View>
-)}
-                </ResultCard>
+    )}
+</ResultCard>
 
 
-                {/* ================================== */}
-                {/* FINISH */}
-                {/* ================================== */}
+               {/* ================================== */}
+{/* RESULT ACTIONS */}
+{/* ================================== */}
 
-                <Button
-                    fullWidth
-                    size="lg"
-                    onPress={() => router.replace("/")}
-                >
-                    {t("advanced.results.finish")}
-                </Button>
+<EvaluationResultActions
+    title={t("advanced.results.share.title", {
+        defaultValue: "Share or save your result",
+    })}
+    description={t("advanced.results.share.description", {
+        defaultValue: "Keep or share your evaluation.",
+    })}
+
+    includeFinancialDetails={includeFinancialDetails}
+    onIncludeFinancialDetailsChange={setIncludeFinancialDetails}
+
+    financialDetailsLabel={t(
+        "advanced.results.share.includeFinancialDetails",
+        { defaultValue: "Include financial details" }
+    )}
+    financialDetailsDescription={t(
+        "advanced.results.share.financialDetailsDescription",
+        {
+            defaultValue: "Include your earnings, income, expenses and working hours.",
+        }
+    )}
+
+    onShare={handleShare}
+    onSave={handleSave}
+    onFinish={handleFinish}
+
+    shareLabel={t("advanced.results.share.button", {
+        defaultValue: "Share result",
+    })}
+    saveLabel={t("advanced.results.share.save", {
+        defaultValue: "Save result",
+    })}
+    finishLabel={t("advanced.results.finish", {
+        defaultValue: "Finish",
+    })}
+
+    shareFeedback={shareFeedback}
+/>
 
             </View>
 

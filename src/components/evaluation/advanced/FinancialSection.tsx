@@ -16,7 +16,6 @@ import {
     TextField,
 } from "@/components/ui";
 
-import FormSectionHeading from "../quick/FormSectionHeading";
 
 import { useTheme } from "@/theme";
 import CustomEntrySection from "./CustomEntrySection";
@@ -25,6 +24,10 @@ import type {
     AdvancedEvaluationPeriod,
     AdvancedEvaluationFormValues,
 } from "@/types/advancedEvaluation";
+
+import FieldRequirement from "@/components/evaluation/shared/FieldRequirement";
+import EvaluationSectionHeading from "@/components/evaluation/shared/EvaluationSectionHeading";
+import EvaluationSubsectionHeading from "@/components/evaluation/shared/EvaluationSubsectionHeading";
 
 
 // ============================================
@@ -76,6 +79,17 @@ function SectionDivider() {
     );
 }
 
+function FieldDivider() {
+    const { theme } = useTheme();
+
+    return (
+        <View
+            className="h-px my-1"
+            style={{ backgroundColor: theme.divider }}
+        />
+    );
+}
+
 
 // ============================================
 // REQUIRED NUMBER FIELD
@@ -110,6 +124,14 @@ function RequiredNumberField({
                     placeholder={placeholder}
                     keyboardType="decimal-pad"
                     helperText={helperText}
+                    labelAccessory={
+                     <FieldRequirement
+                       type="required"
+                       label={t("advanced.financial.fieldRequirement.required", {
+                       defaultValue: "Required",
+                       })}
+                      />
+                    }
                     error={
                         fieldState.error
                             ? t("advanced.financial.validation.invalidAmount")
@@ -149,6 +171,14 @@ function OptionalNumericField({
             render={({ field, fieldState }) => (
                 <TextField
                     label={label}
+                    labelAccessory={
+                      <FieldRequirement
+                        type="optional"
+                        label={t("advanced.financial.fieldRequirement.optional", {
+                        defaultValue: "Optional",
+                        })}
+                      />
+                    }
                     value={field.value}
                     onChangeText={field.onChange}
                     onBlur={field.onBlur}
@@ -218,14 +248,10 @@ export default function FinancialSection({
             {/* SECTION HEADING */}
             {/* ================================== */}
 
-            <FormSectionHeading
-                title={t("advanced.financial.title")}
-                icon="wallet-outline"
-                rightContent={
-                    <AppText variant="caption" color="primary">
-                        {currency}
-                    </AppText>
-                }
+            <EvaluationSectionHeading
+              title={t("advanced.financial.title")}
+              icon="wallet-outline"
+              rightContent={<AppText variant="caption" color="primary">{currency}</AppText>}
             />
 
 
@@ -297,33 +323,39 @@ export default function FinancialSection({
 
             <View className="gap-4">
 
-                <AppText variant="h2">
-                    {t("advanced.financial.income.title")}
-                </AppText>
-
-
-                <RequiredNumberField
-                    name="financial.income.baseSalaryAfterTax"
-                    label={t("advanced.financial.income.baseSalary.label")}
-                    placeholder={t("advanced.financial.income.baseSalary.placeholder")}
-                    helperText={t("advanced.financial.income.baseSalary.helper")}
+                <EvaluationSubsectionHeading
+                  title={t("advanced.financial.income.title")}
+                  icon="cash-multiple"
                 />
 
 
-                <OptionalNumericField
-                    name="financial.income.bonuses"
-                    label={t("advanced.financial.income.bonuses.label")}
-                    placeholder={t("advanced.financial.income.bonuses.placeholder")}
-                    helperText={t("advanced.financial.income.bonuses.helper")}
-                />
+               <View className="gap-3">
 
+    <RequiredNumberField
+        name="financial.income.baseSalaryAfterTax"
+        label={t("advanced.financial.income.baseSalary.label")}
+        placeholder={t("advanced.financial.income.baseSalary.placeholder")}
+        helperText={t("advanced.financial.income.baseSalary.helper")}
+    />
 
-                <OptionalNumericField
-                    name="financial.income.tipsAndCommissions"
-                    label={t("advanced.financial.income.tipsAndCommissions.label")}
-                    placeholder={t("advanced.financial.income.tipsAndCommissions.placeholder")}
-                    helperText={t("advanced.financial.income.tipsAndCommissions.helper")}
-                />
+    <FieldDivider />
+
+    <OptionalNumericField
+        name="financial.income.bonuses"
+        label={t("advanced.financial.income.bonuses.label")}
+        placeholder={t("advanced.financial.income.bonuses.placeholder")}
+        helperText={t("advanced.financial.income.bonuses.helper")}
+    />
+
+    <FieldDivider />
+
+    <OptionalNumericField
+        name="financial.income.tipsAndCommissions"
+        label={t("advanced.financial.income.tipsAndCommissions.label")}
+        placeholder={t("advanced.financial.income.tipsAndCommissions.placeholder")}
+    />
+
+</View>
 
 
 
@@ -347,6 +379,10 @@ export default function FinancialSection({
     valueSuffix={currency}
     requiredError={t("advanced.financial.validation.required")}
     invalidAmountError={t("advanced.financial.validation.invalidAmount")}
+    requiredLabel={t(
+    "advanced.financial.fieldRequirement.required",
+    { defaultValue: "Required" }
+)}
     onAdd={({ name, value }) =>
         customIncome.append({
             id: createEntryId(),
@@ -394,37 +430,45 @@ export default function FinancialSection({
 
             <View className="gap-4">
 
-                <AppText variant="h2">
-                    {t("advanced.financial.expenses.title")}
-                </AppText>
-
-
-                <OptionalNumericField
-                    name="financial.expenses.transport"
-                    label={t("advanced.financial.expenses.transport.label")}
-                    placeholder={t("advanced.financial.expenses.transport.placeholder")}
+                <EvaluationSubsectionHeading
+                  title={t("advanced.financial.time.title")}
+                  icon="clock-outline"
                 />
 
 
-                <OptionalNumericField
-                    name="financial.expenses.meals"
-                    label={t("advanced.financial.expenses.meals.label")}
-                    placeholder={t("advanced.financial.expenses.meals.placeholder")}
-                />
+               <View className="gap-3">
 
+    <OptionalNumericField
+        name="financial.expenses.transport"
+        label={t("advanced.financial.expenses.transport.label")}
+        placeholder={t("advanced.financial.expenses.transport.placeholder")}
+    />
 
-                <OptionalNumericField
-                    name="financial.expenses.uniformAndEquipment"
-                    label={t("advanced.financial.expenses.uniformAndEquipment.label")}
-                    placeholder={t("advanced.financial.expenses.uniformAndEquipment.placeholder")}
-                />
+    <FieldDivider />
 
+    <OptionalNumericField
+        name="financial.expenses.meals"
+        label={t("advanced.financial.expenses.meals.label")}
+        placeholder={t("advanced.financial.expenses.meals.placeholder")}
+    />
 
-                <OptionalNumericField
-                    name="financial.expenses.trainingAndCertifications"
-                    label={t("advanced.financial.expenses.trainingAndCertifications.label")}
-                    placeholder={t("advanced.financial.expenses.trainingAndCertifications.placeholder")}
-                />
+    <FieldDivider />
+
+    <OptionalNumericField
+        name="financial.expenses.uniformAndEquipment"
+        label={t("advanced.financial.expenses.uniformAndEquipment.label")}
+        placeholder={t("advanced.financial.expenses.uniformAndEquipment.placeholder")}
+    />
+
+    <FieldDivider />
+
+    <OptionalNumericField
+        name="financial.expenses.trainingAndCertifications"
+        label={t("advanced.financial.expenses.trainingAndCertifications.label")}
+        placeholder={t("advanced.financial.expenses.trainingAndCertifications.placeholder")}
+    />
+
+</View>
 
 
                 
@@ -437,6 +481,10 @@ export default function FinancialSection({
         value: entry.amount,
     }))}
     addLabel={t("advanced.financial.custom.addExpense")}
+    requiredLabel={t(
+    "advanced.financial.fieldRequirement.required",
+    { defaultValue: "Required" }
+)}
     saveLabel={t("advanced.financial.custom.save", { defaultValue: "Save" })}
     cancelLabel={t("advanced.financial.custom.cancel", { defaultValue: "Cancel" })}
     editLabel={t("advanced.financial.custom.edit", { defaultValue: "Edit" })}
@@ -492,47 +540,56 @@ export default function FinancialSection({
 
             <View className="gap-4">
 
-                <AppText variant="h2">
-                    {t("advanced.financial.time.title")}
-                </AppText>
-
-
-                <RequiredNumberField
-                    name="financial.time.paidWorkingHours"
-                    label={t("advanced.financial.time.paidWorkingHours.label")}
-                    placeholder={t("advanced.financial.time.paidWorkingHours.placeholder")}
-                    helperText={t("advanced.financial.time.paidWorkingHours.helper")}
+                <EvaluationSubsectionHeading
+                  title={t("advanced.financial.time.title")}
+                  icon="clock-outline"
                 />
 
 
-                <OptionalNumericField
-                    name="financial.time.unpaidOvertime"
-                    label={t("advanced.financial.time.unpaidOvertime.label")}
-                    placeholder={t("advanced.financial.time.unpaidOvertime.placeholder")}
-                />
+                <View className="gap-3">
 
+    <RequiredNumberField
+        name="financial.time.paidWorkingHours"
+        label={t("advanced.financial.time.paidWorkingHours.label")}
+        placeholder={t("advanced.financial.time.paidWorkingHours.placeholder")}
+        helperText={t("advanced.financial.time.paidWorkingHours.helper")}
+    />
 
-                <OptionalNumericField
-                    name="financial.time.commuting"
-                    label={t("advanced.financial.time.commuting.label")}
-                    placeholder={t("advanced.financial.time.commuting.placeholder")}
-                />
+    <FieldDivider />
 
+    <OptionalNumericField
+        name="financial.time.unpaidOvertime"
+        label={t("advanced.financial.time.unpaidOvertime.label")}
+        placeholder={t("advanced.financial.time.unpaidOvertime.placeholder")}
+    />
 
-                <OptionalNumericField
-                    name="financial.time.homePreparation"
-                    label={t("advanced.financial.time.homePreparation.label")}
-                    placeholder={t("advanced.financial.time.homePreparation.placeholder")}
-                    helperText={t("advanced.financial.time.homePreparation.helper")}
-                />
+    <FieldDivider />
 
+    <OptionalNumericField
+        name="financial.time.commuting"
+        label={t("advanced.financial.time.commuting.label")}
+        placeholder={t("advanced.financial.time.commuting.placeholder")}
+    />
 
-                <OptionalNumericField
-                    name="financial.time.trainingOutsideWork"
-                    label={t("advanced.financial.time.trainingOutsideWork.label")}
-                    placeholder={t("advanced.financial.time.trainingOutsideWork.placeholder")}
-                    helperText={t("advanced.financial.time.trainingOutsideWork.helper")}
-                />
+    <FieldDivider />
+
+    <OptionalNumericField
+        name="financial.time.homePreparation"
+        label={t("advanced.financial.time.homePreparation.label")}
+        placeholder={t("advanced.financial.time.homePreparation.placeholder")}
+        helperText={t("advanced.financial.time.homePreparation.helper")}
+    />
+
+    <FieldDivider />
+
+    <OptionalNumericField
+        name="financial.time.trainingOutsideWork"
+        label={t("advanced.financial.time.trainingOutsideWork.label")}
+        placeholder={t("advanced.financial.time.trainingOutsideWork.placeholder")}
+        helperText={t("advanced.financial.time.trainingOutsideWork.helper")}
+    />
+
+</View>
 
 
                
@@ -545,6 +602,10 @@ export default function FinancialSection({
         value: entry.hours,
     }))}
     addLabel={t("advanced.financial.custom.addTime")}
+    requiredLabel={t(
+    "advanced.financial.fieldRequirement.required",
+    { defaultValue: "Required" }
+)}
     saveLabel={t("advanced.financial.custom.save", { defaultValue: "Save" })}
     cancelLabel={t("advanced.financial.custom.cancel", { defaultValue: "Cancel" })}
     editLabel={t("advanced.financial.custom.edit", { defaultValue: "Edit" })}

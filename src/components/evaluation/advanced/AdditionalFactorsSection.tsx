@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
 import { AppText } from "@/components/ui";
 
 import FormDivider from "../quick/FormDivider";
-import FormSectionHeading from "../quick/FormSectionHeading";
+import EvaluationSectionHeading from "@/components/evaluation/shared/EvaluationSectionHeading";
 
 import type {
     AdvancedAdditionalFactorsFormValues,
@@ -28,7 +28,6 @@ import {
     ChoiceFactorField,
     ImpactSelector,
     type FactorOption,
-    type ImpactOption,
 } from "./AdditionalFactorFields";
 
 
@@ -69,17 +68,6 @@ export default function AdditionalFactorsSection() {
     // ----------------------------------------
     // OPTIONS
     // ----------------------------------------
-
-    const impactOptions: ImpactOption[] = [
-        {
-            value: "positive",
-            label: t("advanced.additionalFactors.impacts.positive"),
-        },
-        {
-            value: "negative",
-            label: t("advanced.additionalFactors.impacts.negative"),
-        },
-    ];
 
     const yesNoOptions: FactorOption<AdvancedAdditionalYesNoValue>[] = [
         {
@@ -134,7 +122,8 @@ export default function AdditionalFactorsSection() {
 
     return (
         <View className="gap-5">
-            <FormSectionHeading
+
+            <EvaluationSectionHeading
                 title={t("advanced.additionalFactors.title")}
                 icon="star-outline"
             />
@@ -323,15 +312,18 @@ export default function AdditionalFactorsSection() {
 
                             {current && (
                                 <ImpactSelector
-                                    label={impactLabel}
-                                    value={current.impact as AdvancedFactorFormImpact}
-                                    options={impactOptions}
-                                    onChange={(impact) =>
-                                        field.onChange({
-                                            value: current.value,
-                                            impact,
-                                        })
-                                    }
+                                  label={impactLabel}
+                                  value={current.impact as AdvancedFactorFormImpact}
+                                  requiredLabel={t(
+    "advanced.common.fieldRequirement.required",
+    { defaultValue: "Required" }
+)}
+                                  onChange={(impact) =>
+                                    field.onChange({
+                                      value: current.value,
+                                      impact,
+                                    })
+                                  }
                                 />
                             )}
                         </View>

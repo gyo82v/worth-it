@@ -2,10 +2,10 @@
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { useFieldArray, useFormContext } from "react-hook-form";
-import { FontAwesome6 } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
-
+import { FontAwesome6, MaterialCommunityIcons } from "@expo/vector-icons";
 import { AppText, TextField } from "@/components/ui";
+import FieldRequirement from "@/components/evaluation/shared/FieldRequirement";
 import { useTheme } from "@/theme";
 
 import type {
@@ -13,10 +13,7 @@ import type {
     AdvancedFactorImpact,
 } from "@/types/advancedEvaluation";
 
-import {
-    ImpactSelector,
-    type ImpactOption,
-} from "./AdditionalFactorFields";
+import { ImpactSelector } from "./AdditionalFactorFields";
 
 // ============================================
 // COMPONENT
@@ -39,17 +36,15 @@ export default function CustomFactorsSection() {
     const [name, setName] = useState("");
     const [description, setDescription] = useState("");
     const [impact, setImpact] = useState<AdvancedFactorImpact | null>(null);
+    const requiredLabel = t(
+    "advanced.common.fieldRequirement.required",
+    { defaultValue: "Required" }
+);
 
-    const impactOptions: ImpactOption[] = [
-        {
-            value: "positive",
-            label: t("advanced.additionalFactors.impacts.positive"),
-        },
-        {
-            value: "negative",
-            label: t("advanced.additionalFactors.impacts.negative"),
-        },
-    ];
+const optionalLabel = t(
+    "advanced.common.fieldRequirement.optional",
+    { defaultValue: "Optional" }
+);
 
     function resetEditor() {
         setName("");
@@ -112,144 +107,257 @@ export default function CustomFactorsSection() {
                 </AppText>
             </View>
 
+
             {/* SAVED FACTORS */}
 
-            {customFactors.fields.map((factor, index) => (
-                <View
-                    key={factor.fieldKey}
-                    className="gap-2 rounded-xl border p-3"
-                    style={{
-                        borderColor: theme.border,
-                        backgroundColor: theme.surface,
-                    }}
-                >
-                    <View className="flex-row items-start justify-between gap-3">
-                        <View className="flex-1 gap-1">
-                            <AppText variant="label">
-                                {factor.name}
-                            </AppText>
+{customFactors.fields.map((factor, index) => (
 
-                            {factor.description ? (
-                                <AppText variant="bodySmall" color="muted">
-                                    {factor.description}
-                                </AppText>
-                            ) : null}
+    <View key={factor.fieldKey}>
 
-                            <AppText
-                                variant="caption"
-                                color={factor.impact === "positive" ? "success" : "muted"}
-                            >
-                                {t(`advanced.additionalFactors.impacts.${factor.impact}`)}
-                            </AppText>
-                        </View>
+        {index > 0 && (
+            <View
+                className="h-px my-2"
+                style={{
+                    backgroundColor: theme.divider,
+                }}
+            />
+        )}
 
-                        <View className="flex-row items-center gap-3">
-                            <Pressable
-                                onPress={() => openEditEditor(index)}
-                                accessibilityRole="button"
-                            >
-                                <FontAwesome6
-                                    name="pen"
-                                    size={14}
-                                    color={theme.primary}
-                                />
-                            </Pressable>
+        <View className="flex-row items-start gap-3 py-1">
 
-                            <Pressable
-                                onPress={() => customFactors.remove(index)}
-                                accessibilityRole="button"
-                            >
-                                <FontAwesome6
-                                    name="trash"
-                                    size={14}
-                                    color="#EF4444"
-                                />
-                            </Pressable>
-                        </View>
-                    </View>
+            <View className="flex-1 gap-1">
+
+                <View className="flex-row items-center gap-2">
+
+                    <MaterialCommunityIcons
+                        name={
+                            factor.impact === "positive"
+                                ? "thumb-up-outline"
+                                : "thumb-down-outline"
+                        }
+                        size={18}
+                        color={
+                            factor.impact === "positive"
+                                ? theme.success
+                                : theme.warning
+                        }
+                    />
+
+                    <AppText variant="label">
+                        {factor.name}
+                    </AppText>
+
                 </View>
-            ))}
+
+                {factor.description ? (
+                    <AppText
+                        variant="caption"
+                        color="muted"
+                    >
+                        {factor.description}
+                    </AppText>
+                ) : null}
+
+            </View>
+
+            <View className="flex-row items-center gap-3">
+
+                <Pressable
+                    onPress={() => openEditEditor(index)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${t("advanced.additionalFactors.custom.edit", {
+                        defaultValue: "Edit",
+                    })}: ${factor.name}`}
+                    className="h-9 w-9 items-center justify-center"
+                >
+                    <FontAwesome6
+                        name="pen"
+                        size={15}
+                        color={theme.muted}
+                    />
+                </Pressable>
+
+                <Pressable
+                    onPress={() => customFactors.remove(index)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${t("advanced.additionalFactors.custom.remove", {
+                        defaultValue: "Remove",
+                    })}: ${factor.name}`}
+                    className="h-9 w-9 items-center justify-center"
+                >
+                    <FontAwesome6
+                        name="trash"
+                        size={15}
+                        color={theme.error}
+                    />
+                </Pressable>
+
+            </View>
+
+        </View>
+
+    </View>
+
+))}
 
             {/* EDITOR */}
 
-            {editorOpen && (
-                <View
-                    className="gap-3 rounded-xl border p-3"
-                    style={{
-                        borderColor: theme.border,
-                        backgroundColor: theme.surface,
-                    }}
+{editorOpen && (
+
+    <View
+        className="gap-4 rounded-xl border p-3"
+        style={{
+            borderColor: theme.border,
+            backgroundColor: theme.surfaceSecondary,
+        }}
+    >
+
+        {/* EDITOR HEADER */}
+
+        <View className="flex-row items-center justify-between">
+
+            <AppText variant="label">
+                {editingIndex !== null
+                    ? t("advanced.additionalFactors.custom.edit", {
+                        defaultValue: "Edit factor",
+                    })
+                    : t("advanced.additionalFactors.custom.add", {
+                        defaultValue: "Add factor",
+                    })}
+            </AppText>
+
+            <Pressable
+                onPress={resetEditor}
+                accessibilityRole="button"
+                accessibilityLabel={t(
+                    "advanced.additionalFactors.custom.cancel",
+                    { defaultValue: "Cancel" }
+                )}
+                className="min-h-9 min-w-9 flex-row items-center justify-center gap-1"
+            >
+                <FontAwesome6
+                    name="xmark"
+                    size={14}
+                    color={theme.muted}
+                />
+
+                <AppText variant="caption" color="muted">
+                    {t("advanced.additionalFactors.custom.cancel")}
+                </AppText>
+            </Pressable>
+
+        </View>
+
+
+        {/* FACTOR NAME */}
+
+        <TextField
+            label={t("advanced.additionalFactors.custom.name")}
+            labelAccessory={
+                <FieldRequirement
+                    type="required"
+                    label={requiredLabel}
+                />
+            }
+            value={name}
+            onChangeText={setName}
+            placeholder={t("advanced.additionalFactors.custom.namePlaceholder")}
+        />
+
+
+        {/* DESCRIPTION */}
+
+        <TextField
+            label={t("advanced.additionalFactors.custom.description")}
+            labelAccessory={
+                <FieldRequirement
+                    type="optional"
+                    label={optionalLabel}
+                />
+            }
+            value={description}
+            onChangeText={setDescription}
+            placeholder={t("advanced.additionalFactors.custom.descriptionPlaceholder")}
+            multiline
+        />
+
+
+        {/* IMPACT */}
+
+        <ImpactSelector
+            label={t("advanced.additionalFactors.impactLabel")}
+            requiredLabel={requiredLabel}
+            value={impact}
+            onChange={setImpact}
+        />
+
+
+        {/* ACTIONS */}
+
+        <View className="flex-row items-center gap-3">
+
+            <Pressable
+                onPress={saveFactor}
+                disabled={!name.trim() || !impact}
+                accessibilityRole="button"
+                className="min-h-11 flex-1 items-center justify-center rounded-lg px-4"
+                style={{
+                    backgroundColor: theme.primary,
+                    opacity: !name.trim() || !impact ? 0.5 : 1,
+                }}
+            >
+                <AppText
+                    variant="label"
+                    color="onPrimary"
                 >
-                    <TextField
-                        label={t("advanced.additionalFactors.custom.name")}
-                        value={name}
-                        onChangeText={setName}
-                        placeholder={t("advanced.additionalFactors.custom.namePlaceholder")}
-                    />
+                    {t("advanced.additionalFactors.custom.save")}
+                </AppText>
+            </Pressable>
 
-                    <TextField
-                        label={t("advanced.additionalFactors.custom.description")}
-                        value={description}
-                        onChangeText={setDescription}
-                        placeholder={t("advanced.additionalFactors.custom.descriptionPlaceholder")}
-                        multiline
-                    />
-
-                    <ImpactSelector
-                        label={t("advanced.additionalFactors.impactLabel")}
-                        value={impact}
-                        options={impactOptions}
-                        onChange={setImpact}
-                    />
-
-                    <View className="flex-row items-center gap-3">
-                        <Pressable
-                            onPress={saveFactor}
-                            disabled={!name.trim() || !impact}
-                            accessibilityRole="button"
-                            className="rounded-lg px-4 py-2"
-                            style={{
-                                backgroundColor: theme.primary,
-                                opacity: !name.trim() || !impact ? 0.5 : 1,
-                            }}
-                        >
-                            <AppText  variant="bodySmall">
-                                {t("advanced.additionalFactors.custom.save")}
-                            </AppText>
-                        </Pressable>
-
-                        <Pressable
-                            onPress={resetEditor}
-                            accessibilityRole="button"
-                            className="px-2 py-2"
-                        >
-                            <AppText color="muted" variant="bodySmall">
-                                {t("advanced.additionalFactors.custom.cancel")}
-                            </AppText>
-                        </Pressable>
-                    </View>
-                </View>
-            )}
-
-            {/* ADD BUTTON */}
-
-            {!editorOpen && (
-                <Pressable
-                    onPress={openNewEditor}
-                    accessibilityRole="button"
-                    className="flex-row items-center gap-2 self-start py-2"
+            <Pressable
+                onPress={resetEditor}
+                accessibilityRole="button"
+                className="min-h-11 items-center justify-center rounded-lg px-3"
+                style={{
+                    backgroundColor: theme.surface,
+                }}
+            >
+                <AppText
+                    variant="label"
+                    color="muted"
                 >
-                    <FontAwesome6
-                        name="plus"
-                        size={14}
-                        color={theme.primary}
-                    />
+                    {t("advanced.additionalFactors.custom.cancel")}
+                </AppText>
+            </Pressable>
 
-                    <AppText color="primary" variant="title">
-                        {t("advanced.additionalFactors.custom.add")}
-                    </AppText>
-                </Pressable>
-            )}
+        </View>
+
+    </View>
+
+)}
+{/* ADD BUTTON */}
+
+{!editorOpen && (
+    <Pressable
+        onPress={openNewEditor}
+        accessibilityRole="button"
+        className="flex-row items-center gap-2 self-start rounded-lg border px-3 py-2"
+        style={{
+            borderColor: theme.divider,
+            backgroundColor: theme.surfaceSecondary,
+        }}
+    >
+        <FontAwesome6
+            name="plus"
+            size={14}
+            color={theme.primary}
+        />
+
+        <AppText color="primary" variant="label">
+            {t("advanced.additionalFactors.custom.add")}
+        </AppText>
+    </Pressable>
+)}
         </View>
     );
 }
