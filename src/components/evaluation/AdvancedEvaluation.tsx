@@ -1,49 +1,20 @@
-
 import { useEffect, useState } from "react";
-import {
-    FormProvider,
-    useForm,
-} from "react-hook-form";
-
+import {FormProvider, useForm} from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-
 import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-
-import {
-    AppScreen,
-    AppText,
-    Button,
-} from "@/components/ui";
-
+import { AppScreen, Button, ProgressBar } from "@/components/ui";
 import FinancialSection from "./advanced/FinancialSection";
 import CareerSection from "./advanced/CareerSection";
 import SatisfactionSection from "./advanced/SatisfactionSection";
-import AdditionalFactorsSection, {
-    createEmptyAdvancedAdditionalFactorsFormValues,
-} from "./advanced/AdditionalFactorsSection";
-
-import {
-    advancedEvaluationSchema,
-    type AdvancedEvaluationSchemaOutput,
-} from "./advanced/advancedEvaluationSchema";
-
+import AdditionalFactorsSection, {createEmptyAdvancedAdditionalFactorsFormValues} from "./advanced/AdditionalFactorsSection";
+import { advancedEvaluationSchema, type AdvancedEvaluationSchemaOutput} from "./advanced/advancedEvaluationSchema";
 import { useAdvancedEvaluationFlow } from "@/providers/AdvancedEvaluationFlowProvider";
-
 import { calculateAdvancedEvaluationResult } from "@/utils/advancedEvaluation";
-import AdvancedReviewSection, {
-    type AdvancedReviewStep,
-} from "./advanced/AdvancedReviewSection";
-
-import type {
-    AdvancedEvaluationFormValues,
-    AdvancedEvaluationInput,
-} from "@/types/advancedEvaluation";
-
+import AdvancedReviewSection, { type AdvancedReviewStep,} from "./advanced/AdvancedReviewSection";
+import type { AdvancedEvaluationFormValues, AdvancedEvaluationInput} from "@/types/advancedEvaluation";
 import { useTheme } from "@/theme";
-
-
 
 // ============================================
 // COMPONENT
@@ -57,17 +28,10 @@ const TOTAL_SECTIONS = 4;
 export default function AdvancedEvaluation() {
 
     const router = useRouter();
-
     const { t } = useTranslation("evaluation");
     const { theme } = useTheme();
-
-    const {
-        preferences,
-        setResult,
-    } = useAdvancedEvaluationFlow();
-
+    const {preferences, setResult} = useAdvancedEvaluationFlow();
     const [currentStep, setCurrentStep] = useState<EvaluationStep>(0);
-    
     const [isEditingFromReview, setIsEditingFromReview] = useState(false);
 
     // ========================================
@@ -75,13 +39,8 @@ export default function AdvancedEvaluation() {
     // ========================================
 
     useEffect(() => {
-
-        if (!preferences) {
-            router.replace("/evaluation/advanced-setup");
-        }
-
+        if (!preferences) {router.replace("/evaluation/advanced-setup")}
     }, [preferences, router]);
-
 
     // ========================================
     // FORM
@@ -155,11 +114,7 @@ export default function AdvancedEvaluation() {
 
     });
 
-
-    if (!preferences) {
-        return null;
-    }
-
+    if (!preferences) {return null}
 
     // ========================================
     // STEP NAVIGATION
@@ -276,41 +231,15 @@ async function handleReturnToReview() {
 
                     {/* PROGRESS INDICATOR */}
 
-{currentStep < TOTAL_SECTIONS && (
-    <View className="flex-row items-center gap-3">
-
-        {/* PROGRESS BAR */}
-
-        <View
-            className="h-1.5 flex-1 overflow-hidden rounded-full"
-            style={{
-                backgroundColor: theme.divider,
-            }}
-        >
-            <View
-                className="h-full rounded-full"
-                style={{
-                    width: `${((currentStep + 1) / TOTAL_SECTIONS) * 100}%`,
-                    backgroundColor: theme.primary,
-                }}
-            />
-        </View>
-
-        {/* STEP LABEL */}
-
-        <AppText
-            variant="caption"
-            color="muted"
-        >
-            {t("advanced.flow.step", {
-                current: currentStep + 1,
-                total: TOTAL_SECTIONS,
-            })}
-        </AppText>
-
-    </View>
-)}
-
+                    {currentStep < TOTAL_SECTIONS && (
+                        <ProgressBar
+                          label={t("advanced.flow.step", {
+                            current: currentStep + 1,
+                            total: TOTAL_SECTIONS,
+                          })}
+                          progress={(currentStep + 1) / TOTAL_SECTIONS}
+                        />
+                    )}
 
                     {/* ================================== */}
                     {/* STEP 1 — FINANCIAL */}

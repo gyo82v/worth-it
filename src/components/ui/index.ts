@@ -5,6 +5,7 @@ export { default as Card } from "./Card";
 export { default as TextField } from "./fields/TextField";
 export { default as SelectField } from "./fields/SelectField";
 export { default as SelectableCard } from "./SelectableCard";
+export { default as ProgressBar} from "./feedback/ProgressBar"
 
 
 export type {SelectOption, SelectFieldProps,} from "./fields/SelectField";
