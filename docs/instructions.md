@@ -168,3 +168,7 @@ Physical Device       Connected ✅
 20. install icons:
 
 npx expo install @expo/vector-icons
+
+
+21. check typescript errors: npx tsc --noEmit
+
