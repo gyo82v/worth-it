@@ -41,6 +41,8 @@ import type {
     AdvancedEvaluationInput,
 } from "@/types/advancedEvaluation";
 
+import { useTheme } from "@/theme";
+
 
 
 // ============================================
@@ -57,6 +59,7 @@ export default function AdvancedEvaluation() {
     const router = useRouter();
 
     const { t } = useTranslation("evaluation");
+    const { theme } = useTheme();
 
     const {
         preferences,
@@ -169,16 +172,6 @@ export default function AdvancedEvaluation() {
         "additionalFactors",
     ] as const;
 
-
-    const stepTitles = [
-        t("advanced.financial.title"),
-        t("advanced.career.title"),
-        t("advanced.satisfaction.title"),
-        t("advanced.additionalFactors.title"),
-        t("advanced.flow.reviewTitle"),
-    ];
-
-
     async function handleNext() {
 
         // Validate the current section before moving on.
@@ -281,48 +274,42 @@ async function handleReturnToReview() {
 
                 <View className="flex-1 gap-5 px-4 py-6">
 
-                    {/* PAGE INTRODUCTION */}
+                    {/* PROGRESS INDICATOR */}
 
-                    <View className="gap-2">
+{currentStep < TOTAL_SECTIONS && (
+    <View className="flex-row items-center gap-3">
 
-                        <AppText variant="h1">
-                            {t("advanced.title")}
-                        </AppText>
+        {/* PROGRESS BAR */}
 
-                        <AppText color="muted">
-                            {t("advanced.description")}
-                        </AppText>
+        <View
+            className="h-1.5 flex-1 overflow-hidden rounded-full"
+            style={{
+                backgroundColor: theme.divider,
+            }}
+        >
+            <View
+                className="h-full rounded-full"
+                style={{
+                    width: `${((currentStep + 1) / TOTAL_SECTIONS) * 100}%`,
+                    backgroundColor: theme.primary,
+                }}
+            />
+        </View>
 
-                    </View>
+        {/* STEP LABEL */}
 
+        <AppText
+            variant="caption"
+            color="muted"
+        >
+            {t("advanced.flow.step", {
+                current: currentStep + 1,
+                total: TOTAL_SECTIONS,
+            })}
+        </AppText>
 
-                    {/* STEP INFORMATION */}
-
-                    <View className="gap-2">
-
-                        <AppText variant="caption" color="muted">
-                            {t("advanced.flow.step", {
-                                current: Math.min(currentStep + 1, TOTAL_SECTIONS),
-                                total: TOTAL_SECTIONS,
-                            })}
-                        </AppText>
-
-                        <View className="h-1.5 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700">
-
-                            <View
-                                className="h-full rounded-full bg-blue-500"
-                                style={{
-                                    width: `${((Math.min(currentStep + 1, TOTAL_SECTIONS)) / TOTAL_SECTIONS) * 100}%`,
-                                }}
-                            />
-
-                        </View>
-
-                        <AppText variant="h2">
-                            {stepTitles[currentStep]}
-                        </AppText>
-
-                    </View>
+    </View>
+)}
 
 
                     {/* ================================== */}
