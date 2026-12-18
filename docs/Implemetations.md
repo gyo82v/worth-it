@@ -15,4 +15,5 @@ App implementation list:
 - [ ] user goals feature;
 - [ ] add notifications, sound, accessibility, account/privacy preferences;
 - [ ] add translations for italian, french, spanish and german;
-- [ ] Refactor Advanced evaluation
+- [ ] Refactor Advanced evaluation;
+- [ ] Refactor quick evaluation;

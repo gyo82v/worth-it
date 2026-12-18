@@ -14,7 +14,6 @@ import { useAdvancedEvaluationFlow } from "@/providers/AdvancedEvaluationFlowPro
 import { calculateAdvancedEvaluationResult } from "@/utils/advancedEvaluation";
 import AdvancedReviewSection, { type AdvancedReviewStep,} from "./advanced/AdvancedReviewSection";
 import type { AdvancedEvaluationFormValues, AdvancedEvaluationInput} from "@/types/advancedEvaluation";
-import { useTheme } from "@/theme";
 
 // ============================================
 // COMPONENT
@@ -29,7 +28,6 @@ export default function AdvancedEvaluation() {
 
     const router = useRouter();
     const { t } = useTranslation("evaluation");
-    const { theme } = useTheme();
     const {preferences, setResult} = useAdvancedEvaluationFlow();
     const [currentStep, setCurrentStep] = useState<EvaluationStep>(0);
     const [isEditingFromReview, setIsEditingFromReview] = useState(false);
