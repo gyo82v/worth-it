@@ -5,14 +5,14 @@ import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { AppScreen, Button, ProgressBar } from "@/components/ui";
-import FinancialSection from "./advanced/FinancialSection";
-import CareerSection from "./advanced/CareerSection";
-import SatisfactionSection from "./advanced/SatisfactionSection";
-import AdditionalFactorsSection, {createEmptyAdvancedAdditionalFactorsFormValues} from "./advanced/AdditionalFactorsSection";
-import { advancedEvaluationSchema, type AdvancedEvaluationSchemaOutput} from "./advanced/advancedEvaluationSchema";
+import FinancialSection from "./FinancialSection";
+import CareerSection from "./CareerSection";
+import SatisfactionSection from "./SatisfactionSection";
+import AdditionalFactorsSection, {createEmptyAdvancedAdditionalFactorsFormValues} from "./AdditionalFactorsSection";
+import { advancedEvaluationSchema, type AdvancedEvaluationSchemaOutput} from "./advancedEvaluationSchema";
 import { useAdvancedEvaluationFlow } from "@/providers/AdvancedEvaluationFlowProvider";
 import { calculateAdvancedEvaluationResult } from "@/utils/advancedEvaluation";
-import AdvancedReviewSection, { type AdvancedReviewStep,} from "./advanced/AdvancedReviewSection";
+import AdvancedReviewSection, { type AdvancedReviewStep,} from "./AdvancedReviewSection";
 import type { AdvancedEvaluationFormValues, AdvancedEvaluationInput} from "@/types/advancedEvaluation";
 
 // ============================================

@@ -1,7 +1,7 @@
 import { Stack } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import QuickEvaluation from "@/components/evaluation/QuickEvaluation";
+import QuickEvaluation from "@/components/evaluation/quick/QuickEvaluation";
 
 export default function QuickEvaluationRoute() {
   const { t } = useTranslation("evaluation");

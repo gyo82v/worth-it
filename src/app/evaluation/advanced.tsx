@@ -1,7 +1,7 @@
 import { Stack } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import AdvancedEvaluation from "@/components/evaluation/AdvancedEvaluation";
+import AdvancedEvaluation from "@/components/evaluation/advanced/AdvancedEvaluation";
 
 export default function AdvancedEvaluationRoute() {
   const { t } = useTranslation("evaluation");

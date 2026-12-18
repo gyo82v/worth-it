@@ -2,7 +2,7 @@
 import { Stack } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import AdvancedResults from "@/components/evaluation/AdvancedResults";
+import AdvancedResults from "@/components/evaluation/advanced/AdvancedResults";
 
 
 export default function AdvancedResultsScreen() {

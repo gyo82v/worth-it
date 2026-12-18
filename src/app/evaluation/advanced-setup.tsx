@@ -1,7 +1,7 @@
 import { Stack, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import AdvancedPersonalisation from "@/components/evaluation/AdvancedPersonalisation";
+import AdvancedPersonalisation from "@/components/evaluation/advanced/AdvancedPersonalisation";
 import { useAdvancedEvaluationFlow } from "@/providers/AdvancedEvaluationFlowProvider";
 
 import type { AdvancedEvaluationPreferences } from "@/types/advancedEvaluation";

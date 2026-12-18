@@ -2,7 +2,7 @@
 import { Stack, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import PersonalisationScreen from "@/components/evaluation/PersonalisationScreen";
+import PersonalisationScreen from "@/components/evaluation/quick/PersonalisationScreen";
 
 import {
     useQuickEvaluationFlow,
