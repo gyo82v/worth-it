@@ -6,6 +6,7 @@ App implementation list:
 - [ ] user sign in, up and out;
 - [ ] user authentication system;
 - [ ] quick evaluation save option;
+- [ ] Advanced evaluation save option;
 - [ ] theme improvement;
 - [ ] share feature test;
 - [ ] History page;
@@ -17,3 +18,4 @@ App implementation list:
 - [ ] add translations for italian, french, spanish and german;
 - [ ] Refactor Advanced evaluation;
 - [ ] Refactor quick evaluation;
+- [ ] Refactor evaluation.json into two files: quick and advanced;
