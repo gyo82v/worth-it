@@ -14,9 +14,8 @@ import {
 } from "@/components/ui";
 
 import CurrencyPicker from "@/components/evaluation/shared/CurrencyPicker";
-import EvaluationGoalSelector, {
-    type EvaluationGoalOption,
-} from "@/components/evaluation/shared/EvaluationGoalSelector";
+import EvaluationGoalSelector, {type EvaluationGoalOption} from "@/components/evaluation/shared/EvaluationGoalSelector";
+import {SectionDivider} from "@/components/ui/dividers/basicDividers";
 
 import {
     calculateAdvancedEvaluationWeights,
@@ -76,13 +75,6 @@ const advancedPersonalisationSchema = z.object({
             }
         }),
 });
-
-
-function SectionSeparator() {
-    return (
-        <View className="h-px bg-neutral-200 dark:bg-neutral-700" />
-    );
-}
 
 
 export default function AdvancedPersonalisation({
@@ -193,7 +185,7 @@ export default function AdvancedPersonalisation({
                 </View>
 
 
-                <SectionSeparator />
+                <SectionDivider className="my-1" />
 
 
                 {/* MAIN PRIORITY */}
@@ -213,7 +205,7 @@ export default function AdvancedPersonalisation({
                 />
 
 
-                <SectionSeparator />
+                <SectionDivider className="my-1" />
 
 
                 {/* CURRENCY */}
@@ -231,7 +223,7 @@ export default function AdvancedPersonalisation({
                 />
 
 
-                <SectionSeparator />
+                <SectionDivider className="my-1" />
 
 
                 {/* MINIMUM HOURLY EARNINGS */}

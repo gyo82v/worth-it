@@ -1,17 +1,11 @@
 import { Controller, useFormContext } from "react-hook-form";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
-import FormDivider from "./FormDivider";
 import FormSectionHeading from "./FormSectionHeading";
-
-
-
+import {FieldDivider} from "@/components/ui/dividers/basicDividers";
 import QuickRatingQuestion from "./QuickRatingQuestion";
 
-import type {
-    Rating,
-    QuickEvaluationFormValues,
-} from "@/types/quickEvaluation";
+import type {Rating, QuickEvaluationFormValues } from "@/types/quickEvaluation";
 
 type LearningQuestion =
     | "skillDevelopment"
@@ -63,7 +57,7 @@ export default function LearningSection() {
             )}
         />
 
-        <FormDivider />
+        <FieldDivider className="my-1" />
 
         <Controller
             control={control}
@@ -83,7 +77,7 @@ export default function LearningSection() {
             )}
         />
 
-        <FormDivider />
+        <FieldDivider className="my-1" />
 
         <Controller
             control={control}

@@ -1,32 +1,19 @@
-
 import { useEffect, useMemo } from "react";
-import FormDivider from "./quick/FormDivider";
-
-
-import {
-    FormProvider,
-    useForm,
-} from "react-hook-form";
+import {FormProvider, useForm} from "react-hook-form";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-    createQuickEvaluationSchema,
-    type QuickEvaluationFormOutput,
-} from "./quick/quickEvaluationSchema";
+import {createQuickEvaluationSchema, type QuickEvaluationFormOutput} from "./quickEvaluationSchema"
 
 import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import {
-    AppScreen,
-    AppText,
-    Button,
-} from "@/components/ui";
+import {AppScreen, AppText, Button} from "@/components/ui";
 
-import FinancialSection from "./quick/FinancialSection";
-import LearningSection from "./quick/LearningSection";
-import SatisfactionSection from "./quick/SatisfactionSection";
+import FinancialSection from "./FinancialSection";
+import LearningSection from "./LearningSection";
+import SatisfactionSection from "./SatisfactionSection";
+import {SectionDivider} from "@/components/ui/dividers/basicDividers";
 
 import { useQuickEvaluationFlow } from "@/providers/QuickEvaluationFlowProvider";
 
@@ -216,9 +203,7 @@ export default function QuickEvaluation() {
     preferences.includedOptionalAreas.includes("learning") ||
     preferences.includedOptionalAreas.includes("satisfaction")
 ) && (
-    <View className="py-2">
-      <FormDivider variant="section" />
-    </View>
+    <SectionDivider className="my-2" />
 )}
 
 {preferences.includedOptionalAreas.includes("learning") && (
@@ -229,9 +214,7 @@ export default function QuickEvaluation() {
     preferences.includedOptionalAreas.includes("learning") &&
     preferences.includedOptionalAreas.includes("satisfaction")
 ) && (
-    <View className="py-2">
-      <FormDivider variant="section" />
-    </View>
+    <SectionDivider className="my-2" />
 )}
 
 {preferences.includedOptionalAreas.includes("satisfaction") && (

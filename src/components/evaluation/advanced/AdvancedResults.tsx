@@ -6,27 +6,17 @@ import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import OverallResultCard from "@/components/evaluation/shared/OverallResultCard";
 
-import {
-    AppScreen,
-    AppText,
-    Button,
-} from "@/components/ui";
+import {AppScreen, AppText} from "@/components/ui";
 
 import { useTheme } from "@/theme";
 
 import { useAdvancedEvaluationFlow } from "@/providers/AdvancedEvaluationFlowProvider";
 
-import {
-    prepareAdvancedAdditionalFactorsSummary,
-} from "@/utils/advancedEvaluation";
+import {prepareAdvancedAdditionalFactorsSummary} from "@/utils/advancedEvaluation";
 
-import type {
-    AdvancedAdditionalFactorSummaryItem,
-} from "@/types/advancedEvaluation";
+import type {AdvancedAdditionalFactorSummaryItem} from "@/types/advancedEvaluation";
 import EvaluationResultActions from "@/components/evaluation/shared/EvaluationResultActions";
-import {
-    createAdvancedEvaluationShareSummary,
-} from "@/utils/sharing/advancedEvaluationShare";
+import {createAdvancedEvaluationShareSummary} from "@/utils/sharing/advancedEvaluationShare";
 
 
 // ============================================

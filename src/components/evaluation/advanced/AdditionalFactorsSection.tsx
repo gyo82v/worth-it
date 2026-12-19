@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 
 import { AppText } from "@/components/ui";
 
-import FormDivider from "../quick/FormDivider";
+import {FieldDivider} from "@/components/ui/dividers/basicDividers";
 import EvaluationSectionHeading from "@/components/evaluation/shared/EvaluationSectionHeading";
 
 import type {
@@ -168,7 +168,7 @@ export default function AdditionalFactorsSection() {
                 }}
             />
 
-            <FormDivider />
+            <FieldDivider className="my-1" />
 
             {/* PENSION CONTRIBUTION */}
 
@@ -206,7 +206,7 @@ export default function AdditionalFactorsSection() {
                 }}
             />
 
-            <FormDivider />
+            <FieldDivider />
 
             {/* HEALTH INSURANCE */}
 
@@ -224,7 +224,7 @@ export default function AdditionalFactorsSection() {
                 )}
             />
 
-            <FormDivider />
+            <FieldDivider className="my-1" />
 
             {/* MEALS */}
 
@@ -242,7 +242,7 @@ export default function AdditionalFactorsSection() {
                 )}
             />
 
-            <FormDivider />
+            <FieldDivider className="my-1" />
 
             {/* ACCOMMODATION */}
 
@@ -260,7 +260,7 @@ export default function AdditionalFactorsSection() {
                 )}
             />
 
-            <FormDivider />
+            <FieldDivider className="my-1" />
 
             {/* RELOCATION ASSISTANCE */}
 
@@ -278,7 +278,7 @@ export default function AdditionalFactorsSection() {
                 )}
             />
 
-            <FormDivider />
+            <FieldDivider className="my-1" />
 
             {/* CONTRACT STABILITY */}
 
@@ -331,7 +331,7 @@ export default function AdditionalFactorsSection() {
                 }}
             />
 
-            <FormDivider />
+            <FieldDivider />
 
             {/* CUSTOM FACTORS */}
 

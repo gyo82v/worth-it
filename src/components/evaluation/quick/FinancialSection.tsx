@@ -3,17 +3,11 @@ import { Pressable, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import FormSectionHeading from "./FormSectionHeading";
 
-import {
-    AppText,
-    TextField,
-} from "@/components/ui";
+import {AppText,TextField} from "@/components/ui";
 
 import { useTheme } from "@/theme";
 
-import type {
-    EvaluationPeriod,
-    QuickEvaluationFormValues,
-} from "@/types/quickEvaluation";
+import type {EvaluationPeriod, QuickEvaluationFormValues} from "@/types/quickEvaluation";
 
 const PERIODS: EvaluationPeriod[] = [
     "week",

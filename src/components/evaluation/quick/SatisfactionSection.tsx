@@ -1,11 +1,8 @@
 import { Controller, useFormContext } from "react-hook-form";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
-import FormDivider from "./FormDivider";
 import FormSectionHeading from "./FormSectionHeading";
-
-import { AppText } from "@/components/ui";
-
+import {FieldDivider} from "@/components/ui/dividers/basicDividers";
 import QuickRatingQuestion from "./QuickRatingQuestion";
 
 import type {
@@ -66,7 +63,7 @@ export default function SatisfactionSection() {
             )}
         />
 
-        <FormDivider />
+        <FieldDivider className="my-1" />
 
         <Controller
             control={control}
@@ -88,7 +85,7 @@ export default function SatisfactionSection() {
             )}
         />
 
-        <FormDivider />
+        <FieldDivider className="my-1" />
 
         <Controller
             control={control}
@@ -108,7 +105,7 @@ export default function SatisfactionSection() {
             )}
         />
 
-        <FormDivider />
+        <FieldDivider className="my-1" />
 
         <Controller
             control={control}

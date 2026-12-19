@@ -3,17 +3,13 @@ import { Controller, useFormContext } from "react-hook-form";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import FormDivider from "../quick/FormDivider";
 import EvaluationSectionHeading from "@/components/evaluation/shared/EvaluationSectionHeading";
 
-import AdvancedRatingQuestion, {
-    type AdvancedRatingScale,
-} from "./AdvancedRatingQuestion";
+import AdvancedRatingQuestion, {type AdvancedRatingScale} from "./AdvancedRatingQuestion";
 
-import type {
-    AdvancedEvaluationFormValues,
-} from "@/types/advancedEvaluation";
+import type {AdvancedEvaluationFormValues} from "@/types/advancedEvaluation";
 
+import {FieldDivider} from "@/components/ui/dividers/basicDividers";
 
 type SatisfactionQuestion =
     | "colleagues"
@@ -84,7 +80,7 @@ export default function SatisfactionSection() {
             />
 
 
-            <FormDivider />
+            <FieldDivider className="my-1" />
 
 
             {/* MANAGEMENT */}
@@ -104,7 +100,7 @@ export default function SatisfactionSection() {
             />
 
 
-            <FormDivider />
+            <FieldDivider />
 
 
             {/* WORK-LIFE BALANCE */}
@@ -124,7 +120,7 @@ export default function SatisfactionSection() {
             />
 
 
-            <FormDivider />
+            <FieldDivider className="my-1" />
 
 
             {/* STRESS MANAGEABILITY */}

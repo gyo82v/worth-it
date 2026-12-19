@@ -4,8 +4,6 @@ import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import {AppScreen, AppText, Button} from "@/components/ui";
 
-import { useTheme } from "@/theme";
-
 import { useQuickEvaluationFlow } from "@/providers/QuickEvaluationFlowProvider";
 import { OverallResultCard } from "@/components/evaluation/results/OverallResultCard";
 import { ShareEvaluationCard } from "@/components/evaluation/results/ShareEvaluationCard";
@@ -20,8 +18,6 @@ export default function QuickEvaluationResults() {
     const router = useRouter();
 
     const { t } = useTranslation("evaluation");
-
-    const { theme } = useTheme();
 
     const { result } = useQuickEvaluationFlow();
 

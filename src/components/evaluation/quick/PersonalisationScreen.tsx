@@ -3,20 +3,15 @@ import { ComponentProps } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import CurrencyPicker from "./shared/CurrencyPicker";
+import CurrencyPicker from "../shared/CurrencyPicker";
 import {CURRENCY_CODES, isCurrencyCode} from "@/data/currencies";
-import FormDivider from "./quick/FormDivider";
+import {FieldDivider, SectionDivider} from "@/components/ui/dividers/basicDividers";
 
 import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 
-import {
-    AppScreen,
-    AppText,
-    Button,
-    TextField,
-} from "@/components/ui";
+import {AppScreen, AppText, Button, TextField} from "@/components/ui";
 
 import { useTheme } from "@/theme";
 
@@ -30,8 +25,8 @@ import type {
     EvaluationPreferences,
     OptionalEvaluationArea,
 } from "@/types/quickEvaluation";
-import EvaluationAreaToggleCard from "./shared/EvaluationAreaToggleCard";
-import EvaluationGoalSelector from "./shared/EvaluationGoalSelector";
+import EvaluationAreaToggleCard from "../shared/EvaluationAreaToggleCard";
+import EvaluationGoalSelector from "../shared/EvaluationGoalSelector";
 
 
 // ============================================
@@ -313,9 +308,7 @@ export default function PersonalisationScreen({
                 {/* 2. ADDITIONAL AREAS */}
                 {/* ================================= */}
 
-                <View className="py-2">
-                  <FormDivider variant="section" />
-                </View>
+                <SectionDivider className="my-2" />
 
                 <View className="gap-3">
 
@@ -391,9 +384,7 @@ export default function PersonalisationScreen({
                 {/* 3. FINANCIAL TARGET */}
                 {/* ================================= */}
 
-                <View className="py-2">
-                  <FormDivider variant="section" />
-                </View>
+                <SectionDivider className="my-2" />
 
                 <View className="gap-3">
 
@@ -429,9 +420,7 @@ export default function PersonalisationScreen({
                             )}
                         />
 
-                         <View className="py-2">
-                          <FormDivider variant="section" />
-                         </View>
+                         <FieldDivider className="my-1" />
 
 
                         <Controller

@@ -1,33 +1,20 @@
-import {
-    Controller,
-    useFieldArray,
-    useFormContext,
-} from "react-hook-form";
+import {Controller, useFieldArray, useFormContext} from "react-hook-form";
 
-import {
-    Pressable,
-    View,
-} from "react-native";
+import {Pressable, View } from "react-native";
 
 import { useTranslation } from "react-i18next";
 
-import {
-    AppText,
-    TextField,
-} from "@/components/ui";
-
+import { AppText, TextField} from "@/components/ui";
 
 import { useTheme } from "@/theme";
 import CustomEntrySection from "./CustomEntrySection";
 
-import type {
-    AdvancedEvaluationPeriod,
-    AdvancedEvaluationFormValues,
-} from "@/types/advancedEvaluation";
+import type {AdvancedEvaluationPeriod, AdvancedEvaluationFormValues} from "@/types/advancedEvaluation";
 
 import FieldRequirement from "@/components/evaluation/shared/FieldRequirement";
 import EvaluationSectionHeading from "@/components/evaluation/shared/EvaluationSectionHeading";
 import EvaluationSubsectionHeading from "@/components/evaluation/shared/EvaluationSubsectionHeading";
+import { SectionDivider, FieldDivider } from "@/components/ui/dividers/basicDividers";
 
 
 // ============================================
@@ -66,30 +53,6 @@ type OptionalNumericFieldName =
 function createEntryId() {
     return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
-
-
-function SectionDivider() {
-    const { theme } = useTheme();
-
-    return (
-        <View
-            className="h-px"
-            style={{ backgroundColor: theme.border }}
-        />
-    );
-}
-
-function FieldDivider() {
-    const { theme } = useTheme();
-
-    return (
-        <View
-            className="h-px my-1"
-            style={{ backgroundColor: theme.divider }}
-        />
-    );
-}
-
 
 // ============================================
 // REQUIRED NUMBER FIELD
@@ -338,7 +301,7 @@ export default function FinancialSection({
         helperText={t("advanced.financial.income.baseSalary.helper")}
     />
 
-    <FieldDivider />
+    <FieldDivider className="my-1" />
 
     <OptionalNumericField
         name="financial.income.bonuses"
@@ -347,7 +310,7 @@ export default function FinancialSection({
         helperText={t("advanced.financial.income.bonuses.helper")}
     />
 
-    <FieldDivider />
+    <FieldDivider className="my-1" />
 
     <OptionalNumericField
         name="financial.income.tipsAndCommissions"
@@ -444,7 +407,7 @@ export default function FinancialSection({
         placeholder={t("advanced.financial.expenses.transport.placeholder")}
     />
 
-    <FieldDivider />
+    <FieldDivider className="my-1" />
 
     <OptionalNumericField
         name="financial.expenses.meals"
@@ -452,7 +415,7 @@ export default function FinancialSection({
         placeholder={t("advanced.financial.expenses.meals.placeholder")}
     />
 
-    <FieldDivider />
+    <FieldDivider className="my-1" />
 
     <OptionalNumericField
         name="financial.expenses.uniformAndEquipment"
@@ -460,7 +423,7 @@ export default function FinancialSection({
         placeholder={t("advanced.financial.expenses.uniformAndEquipment.placeholder")}
     />
 
-    <FieldDivider />
+    <FieldDivider className="my-1" />
 
     <OptionalNumericField
         name="financial.expenses.trainingAndCertifications"
@@ -555,7 +518,7 @@ export default function FinancialSection({
         helperText={t("advanced.financial.time.paidWorkingHours.helper")}
     />
 
-    <FieldDivider />
+    <FieldDivider className="my-1" />
 
     <OptionalNumericField
         name="financial.time.unpaidOvertime"
@@ -563,7 +526,7 @@ export default function FinancialSection({
         placeholder={t("advanced.financial.time.unpaidOvertime.placeholder")}
     />
 
-    <FieldDivider />
+    <FieldDivider className="my-1" />
 
     <OptionalNumericField
         name="financial.time.commuting"
@@ -571,7 +534,7 @@ export default function FinancialSection({
         placeholder={t("advanced.financial.time.commuting.placeholder")}
     />
 
-    <FieldDivider />
+    <FieldDivider className="my-1" />
 
     <OptionalNumericField
         name="financial.time.homePreparation"
@@ -580,7 +543,7 @@ export default function FinancialSection({
         helperText={t("advanced.financial.time.homePreparation.helper")}
     />
 
-    <FieldDivider />
+    <FieldDivider className="my-1" />
 
     <OptionalNumericField
         name="financial.time.trainingOutsideWork"

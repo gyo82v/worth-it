@@ -4,19 +4,15 @@ import { Pressable, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 
-import FormDivider from "../quick/FormDivider";
 import EvaluationSectionHeading from "@/components/evaluation/shared/EvaluationSectionHeading";
+import {FieldDivider} from "@/components/ui/dividers/basicDividers";
 
 import { AppText } from "@/components/ui";
 import { useTheme } from "@/theme";
 
-import AdvancedRatingQuestion, {
-    type AdvancedRatingScale,
-} from "./AdvancedRatingQuestion";
+import AdvancedRatingQuestion, {type AdvancedRatingScale} from "./AdvancedRatingQuestion";
 
-import type {
-    AdvancedEvaluationFormValues,
-} from "@/types/advancedEvaluation";
+import type {AdvancedEvaluationFormValues} from "@/types/advancedEvaluation";
 
 
 type CareerQuestion =
@@ -184,7 +180,7 @@ export default function CareerSection() {
             />
 
 
-            <FormDivider />
+            <FieldDivider className="my-1" />
 
 
             {/* NETWORKING */}
@@ -204,7 +200,7 @@ export default function CareerSection() {
             />
 
 
-            <FormDivider />
+            <FieldDivider className="my-1" />
 
 
             {/* ACADEMIC CREDITS */}
@@ -271,7 +267,7 @@ export default function CareerSection() {
             />
 
 
-            <FormDivider />
+            <FieldDivider className="my-1" />
 
 
             {/* CURRICULUM RELEVANCE */}

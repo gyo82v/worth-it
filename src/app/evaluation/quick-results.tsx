@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { Stack, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import QuickEvaluationResults from "@/components/evaluation/QuickEvaluationResults";
+import QuickEvaluationResults from "@/components/evaluation/quick/QuickEvaluationResults";
 
 import { useQuickEvaluationFlow } from "@/providers/QuickEvaluationFlowProvider";
 
