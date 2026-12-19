@@ -5,10 +5,9 @@ import { useTranslation } from "react-i18next";
 import {AppScreen, AppText, Button} from "@/components/ui";
 
 import { useQuickEvaluationFlow } from "@/providers/QuickEvaluationFlowProvider";
-import { OverallResultCard } from "@/components/evaluation/results/OverallResultCard";
 import { ShareEvaluationCard } from "@/components/evaluation/results/ShareEvaluationCard";
 import {AreaStatusList, type AreaStatusItem, type AreaStatusTone} from "@/components/evaluation/results/AreaStatusList";
-
+import OverallResultCard from "@/components/evaluation/shared/OverallResultCard"
 // ============================================
 // MAIN RESULTS SCREEN
 // ============================================
@@ -32,6 +31,8 @@ export default function QuickEvaluationResults() {
     const financialRequirementIsBlocking =
     result.areaResults.financial.financialRequirementMet === false &&
     result.preferences.mainGoal !== "careerGrowth";
+
+    console.log("result:", result)
 
 
     // ========================================
@@ -331,7 +332,8 @@ if (verdictLabel) {
                 <OverallResultCard
                   score={result.overallScore}
                   verdictLabel={verdictLabel}
-                  unavailableReason={displayedUnavailableReason}
+                  priorityLabel="Priority"
+                  priorityValue={result.preferences.mainGoal}
                 />
 
                 <AreaStatusList areas={areaStatuses} />
